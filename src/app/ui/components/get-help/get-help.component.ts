@@ -49,40 +49,44 @@ export class HelpModalComponent implements OnInit, OnDestroy {
   isPortrait = this.utilsService.isPortrait;
   private langSub?: Subscription;
 
+  /**
+   * Returns the maximum input length allowed.
+   */
   get maxInputLength() {
     return AppConstants.maxInputLength;
   }
+
+  /**
+   * Returns the maximum number of target languages allowed.
+   */
   get maxTargetLanguages() {
     return AppConstants.maxTargetLanguages;
   }
+
+  /**
+   * Returns the maximum number of free translation characters allowed per month.
+   */
   get maxFreeTranslateCharsLengthPerMonth() {
     return AppConstants.maxFreeTranslateCharsPerMonth;
   }
 
+  /**
+   * Returns whether the app is running in native mode.
+   */
   get isNative(): boolean {
     return this.utilsService.isNative;
   }
 
-  get emailSubjectHelpText(): string {
-    const key = this.isNative ? 'HELP_EMAIL_SUBJECT' : 'HELP_EMAIL_SUBJECT_WEB';
-    return this.translate.instant(key);
-  }
-
-  get languageChangeButtonHelpText(): string {
-    const key = this.isNative
-      ? 'HELP_LANGUAGE_CHANGE_BUTTON'
-      : 'HELP_LANGUAGE_CHANGE_WEB_BUTTON';
-    return this.translate.instant(key);
-  }
-  get deviceText(): string {
-    const key = this.isNative ? 'HELP_DEVICE_TEXT' : 'HELP_DEVICE_TEXT_WEB';
-    return this.translate.instant(key);
-  }
-
+  /**
+   * Handles orientation changes and updates the portrait mode status.
+   */
   private readonly orientationListener = () => {
     this.isPortrait = this.utilsService.isPortrait;
   };
 
+  /**
+   * Initializes the component and sets up necessary event listeners.
+   */
   ngOnInit() {
     // Scroll to specific section if provided
     if (this.scrollToSection) {
@@ -101,6 +105,9 @@ export class HelpModalComponent implements OnInit, OnDestroy {
     this.orientationListener();
   }
 
+  /**
+   * Sets the scroll-to-top object based on the selected language.
+   */
   private setScrollToTopObj() {
     if (this.selectedLanguage === 'de') {
       this.scrollToTopObj.id = 'toc-DE';
@@ -111,14 +118,23 @@ export class HelpModalComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Dismisses the modal.
+   */
   async dismissModal() {
     await this.modalController.dismiss();
   }
 
+  /**
+   * Scrolls to the top of the content.
+   */
   scrollToTop() {
     this.utilsService.scrollToElement(this.scrollToTopObj.id);
   }
 
+  /**
+   * Cleans up resources and removes event listeners when the component is destroyed.
+   */
   ngOnDestroy() {
     this.langSub?.unsubscribe();
     window.removeEventListener('resize', this.orientationListener);

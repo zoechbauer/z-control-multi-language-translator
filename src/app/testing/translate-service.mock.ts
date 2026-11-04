@@ -1,5 +1,9 @@
 import { of } from 'rxjs';
 
+/**
+ * Creates a mock of the TranslateService for testing purposes.
+ * @returns {any} The mocked TranslateService.
+ */
 export function createTranslateServiceMock() {
   return {
     instant: jasmine.createSpy('instant').and.callFake((key: any) => key),

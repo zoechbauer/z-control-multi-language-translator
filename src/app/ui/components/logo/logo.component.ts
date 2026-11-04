@@ -22,22 +22,35 @@ export class LogoComponent implements OnInit, OnChanges {
   rightLogoText: string = '';
   LogoType = LogoType;
 
+  /**
+   * sets up the resize event listener for updating the logo text on window resize.
+   */
   constructor() {
     window.addEventListener('resize', () => {
       this.setLogoText();
     });
   }
 
+  /**
+   * Initializes the logo text when the component is initialized.
+   */
   ngOnInit(): void {
     this.setLogoText();
   }
 
+  /**
+   * Updates the logo text when type property changes.
+   * @param changes The changes object containing the changed properties.
+   */
   ngOnChanges(changes: SimpleChanges) {
     if (changes['type']) {
       this.setLogoText();
     }
   }
 
+  /**
+   * Updates the logo text based on the current type and orientation.
+   */
   private setLogoText(): void {
     this.leftLogoText = '';
     this.rightLogoText = '';
@@ -51,6 +64,10 @@ export class LogoComponent implements OnInit, OnChanges {
     }
   }
 
+  /**
+   * Determines if the current orientation is portrait.
+   * @returns True if the orientation is portrait, false otherwise.
+   */
   private get isPortrait(): boolean {
     return window.matchMedia('(orientation: portrait)').matches;
   }

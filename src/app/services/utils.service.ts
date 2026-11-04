@@ -30,6 +30,10 @@ export class UtilsService {
   logoClicked$ = this.logoClickedSub.asObservable();
   private currentModal: HTMLIonModalElement | null = null;
 
+  /**
+   * Sets the landscape classes for the given modal element.
+   * @param modal The modal element to update.
+   */
   constructor() {
     globalThis.addEventListener('orientationchange', () => {
       if (this.currentModal) {

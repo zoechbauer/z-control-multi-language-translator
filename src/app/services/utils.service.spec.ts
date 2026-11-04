@@ -493,4 +493,12 @@ describe('UtilsService', () => {
       expect(service).toBeTruthy();
     });
   });
+
+  describe('getCurrentMonth', () => {
+    it('should return the current month in YYYY-MM format', () => {
+      jasmine.clock().mockDate(new Date(2026, 2, 16));
+      const result = service.getCurrentMonth();
+      expect(result).toBe('2026-03');
+    });
+  });
 });

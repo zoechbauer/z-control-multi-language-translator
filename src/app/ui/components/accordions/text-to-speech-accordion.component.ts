@@ -40,6 +40,9 @@ export class TextToSpeechAccordionComponent {
   @Input() ngModel!: TextToSpeechValues;
   @Output() ngModelChange = new EventEmitter<TextToSpeechValues>();
 
+  /**
+   * Returns the label for the TTS rate slider.
+   */
   getTtsRateLabel(): string {
     return this.ngModel?.rate
       ? `${this.translate.instant(
@@ -48,6 +51,9 @@ export class TextToSpeechAccordionComponent {
       : this.translate.instant('SETTINGS.TEXT_TO_SPEECH.LABEL.TTS_RATE');
   }
 
+  /**
+   * Returns the label for the TTS pitch slider.
+   */
   getTtsPitchLabel(): string {
     return this.ngModel?.pitch
       ? `${this.translate.instant(
@@ -56,16 +62,25 @@ export class TextToSpeechAccordionComponent {
       : this.translate.instant('SETTINGS.TEXT_TO_SPEECH.LABEL.TTS_PITCH');
   }
 
+  /**
+   * Handles changes to the TTS rate slider.
+   */
   onChangeTtsRate(event: RangeCustomEvent) {
     this.ngModel = { ...this.ngModel, rate: event.detail.value as number };
     this.ngModelChange.emit(this.ngModel);
   }
 
+  /**
+   * Handles changes to the TTS pitch slider.
+   */
   onChangeTtsPitch(event: RangeCustomEvent) {
     this.ngModel = { ...this.ngModel, pitch: event.detail.value as number };
     this.ngModelChange.emit(this.ngModel);
   }
 
+  /**
+   * Resets the TTS settings to their default values.
+   */
   resetTtsSettings() {
     const defaultValues =
       this.localStorageService.getDefaultTextToSpeechValues();

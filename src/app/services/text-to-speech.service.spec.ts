@@ -1,6 +1,8 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
 import { Platform } from '@ionic/angular';
+import { TextToSpeech } from '@capacitor-community/text-to-speech';
+
 import { TextSpeechService } from './text-to-speech.service';
 import { LocalStorageService } from './local-storage.service';
 
@@ -8,15 +10,17 @@ describe('TextSpeechService', () => {
   let service: TextSpeechService;
   let textToSpeechValues$: BehaviorSubject<{ rate: number; pitch: number }>;
   let targetLanguages$: BehaviorSubject<string[]>;
+  let localStorageServiceSpy: jasmine.SpyObj<LocalStorageService>;
 
   beforeEach(() => {
     textToSpeechValues$ = new BehaviorSubject({ rate: 50, pitch: 50 });
     targetLanguages$ = new BehaviorSubject<string[]>([]);
 
-    const localStorageServiceMock = {
+    localStorageServiceSpy = jasmine.createSpyObj('LocalStorageService', [], {
       textToSpeechValues$,
+      textToSpeechValuesSubject: textToSpeechValues$,
       targetLanguages$,
-    };
+    });
 
     const platformMock = {
       is: (platformName: string) => {
@@ -27,7 +31,7 @@ describe('TextSpeechService', () => {
     TestBed.configureTestingModule({
       providers: [
         TextSpeechService,
-        { provide: LocalStorageService, useValue: localStorageServiceMock },
+        { provide: LocalStorageService, useValue: localStorageServiceSpy },
         { provide: Platform, useValue: platformMock },
       ],
     });
@@ -192,6 +196,18 @@ describe('TextSpeechService', () => {
   });
 
   describe('init', () => {
+    it('should call init only once', async () => {
+      const loadSpy = spyOn<any>(
+        service,
+        'loadTtsSupportedLanguagesForMobiles'
+      ).and.returnValue(Promise.resolve());
+
+      await service.init();
+      await service.init();
+
+      expect(loadSpy).toHaveBeenCalledTimes(1);
+    });
+
     it('should load supported languages on initialization', async () => {
       const loadSpy = spyOn<any>(
         service,
@@ -225,6 +241,28 @@ describe('TextSpeechService', () => {
         'en',
         'fr',
       ]);
+    });
+
+    it('should update TTS rate and pitch when localStorageService.textToSpeechValues$ changes', async () => {
+      const ttsValues = { rate: 50, pitch: 75 };
+      (service as any).ttsRate = 1.0;
+      (service as any).ttsPitch = 1.0;
+
+      await service.init();
+      localStorageServiceSpy.textToSpeechValuesSubject.next(ttsValues);
+      await new Promise((resolve) => setTimeout(resolve, 0)); // Wait for async subscription to process
+
+      expect((service as any).ttsRate).toBe(
+        (service as any).convertValueToPluginFormat(ttsValues.rate)
+      );
+      expect((service as any).ttsPitch).toBe(
+        (service as any).convertValueToPluginFormat(ttsValues.pitch)
+      );
+    });
+
+    it('should return the native TTS plugin', () => {
+      const plugin = (service as any).getNativeTtsPlugin();
+      expect(plugin).toBe(TextToSpeech);
     });
   });
 

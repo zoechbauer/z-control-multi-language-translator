@@ -34,6 +34,10 @@ export class FirebaseFirestoreUtilsService {
   private statisticsDisplayMode: DisplayMode = DisplayMode.User;
   private statisticsSelectedMonth: string = '';
 
+  /**
+   * Initializes the FirebaseFirestoreUtilsService.
+   * Subscribes to programmer device refresh events to update the statistics display mode.
+   */
   constructor() {
     this.firestoreService.programmerDeviceRefresh$.subscribe(async () => {
       await this.localStorageService
@@ -407,6 +411,11 @@ export class FirebaseFirestoreUtilsService {
     }).length;
   }
 
+  /**
+   * Determines if the given type represents a language count bucket.
+   * @param type The type string to check.
+   * @returns True if the type is a language count bucket, false otherwise.
+   */
   private isLanguageCountType(type: string): boolean {
     return /^\d+$/.test(type);
   }
@@ -589,6 +598,11 @@ export class FirebaseFirestoreUtilsService {
     return false;
   }
 
+  /**
+   * Checks if the translation contingent for the current user has been exceeded.
+   * @param flags The Firestore contingent data
+   * @returns True if the contingent for the current user is exceeded, false otherwise
+   */
   private async isContingentForUserExceeded(
     flags: FirestoreContingentData
   ): Promise<boolean> {
@@ -600,6 +614,11 @@ export class FirebaseFirestoreUtilsService {
     return charCount >= limit;
   }
 
+  /**
+   * Checks if the total translation contingent for all users has been exceeded.
+   * @param flags The Firestore contingent data
+   * @returns True if the total contingent is exceeded, false otherwise
+   */
   private async isTotalContingentExceeded(
     flags: FirestoreContingentData
   ): Promise<boolean> {

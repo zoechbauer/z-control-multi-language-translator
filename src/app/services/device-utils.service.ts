@@ -66,6 +66,11 @@ export class DeviceUtils {
       : normalizedModel;
   }
 
+  /**
+   * Extracts the device model from the user agent string.
+   * @param userAgent The user agent string
+   * @returns The device model or null if not found
+   */
   private static getModelFromUserAgent(userAgent: string): string | null {
     return (
       DeviceUtils.getAndroidModelFromUserAgent(userAgent) ||
@@ -86,6 +91,12 @@ export class DeviceUtils {
     return match?.[1]?.trim() ?? null;
   }
 
+  /**
+   * Detects the type of Apple device based on the user agent and platform.
+   * @param userAgent The user agent string
+   * @param platform The platform string
+   * @returns The Apple device type or null if not detected
+   */
   static detectAppleDevice(
     userAgent = navigator.userAgent,
     platform = navigator.platform
@@ -107,6 +118,12 @@ export class DeviceUtils {
     return null;
   }
 
+  /**
+   * Checks if the device is an iPhone based on the user agent and platform.
+   * @param userAgent The user agent string
+   * @param platform The platform string
+   * @returns True if the device is an iPhone, false otherwise
+   */
   static isIPhone(userAgent = '', platform = ''): boolean {
     const ua = userAgent.toLowerCase();
     const pf = platform.toLowerCase();
@@ -114,6 +131,12 @@ export class DeviceUtils {
     return /iphone/.test(ua) || /iphone/.test(pf);
   }
 
+  /**
+   * Checks if the device is an iPad based on the user agent and platform.
+   * @param userAgent The user agent string
+   * @param platform The platform string
+   * @returns True if the device is an iPad, false otherwise
+   */
   static isIPad(userAgent = '', platform = ''): boolean {
     const ua = userAgent.toLowerCase();
     const pf = platform.toLowerCase();
@@ -137,12 +160,22 @@ export class DeviceUtils {
     return false;
   }
 
+  /**
+   * Checks if the device is an Android phone based on the user agent string.
+   * @param userAgent The user agent string
+   * @returns True if the device is an Android phone, false otherwise
+   */
   static isAndroidPhone(userAgent = ''): boolean {
     const ua = userAgent.toLowerCase();
 
     return /android.*mobile|windows phone|iemobile/.test(ua);
   }
 
+  /**
+   * Checks if the device is an Android tablet based on the user agent string.
+   * @param userAgent The user agent string
+   * @returns True if the device is an Android tablet, false otherwise
+   */
   static isAndroidTablet(userAgent = ''): boolean {
     const ua = userAgent.toLowerCase();
 

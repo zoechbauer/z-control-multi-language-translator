@@ -11,7 +11,7 @@ import {
 } from '@ionic/angular/standalone';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { provideTranslateService } from '@ngx-translate/core';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideFirebaseApp, initializeApp } from '@angular/fire/app';
 import { provideAuth, getAuth } from '@angular/fire/auth';
 import {
@@ -29,6 +29,7 @@ import { routes } from './app-routes';
 import { ServicesModule } from './services.module';
 import { FirebaseCredentials } from './services/firebase-credentials';
 import { environment } from '@env/environment';
+import { networkErrorInterceptor } from './interceptors/network-error.interceptor';
 
 /**
  * Application configuration, including providers for routing, HTTP client,
@@ -41,7 +42,7 @@ export const appConfig: ApplicationConfig = {
       // all ionic services are now available for injection
       mode: 'md',
     }),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([networkErrorInterceptor])),
     provideRouter(routes, withPreloading(PreloadAllModules)),
 
     importProvidersFrom(ServicesModule),
@@ -52,7 +53,9 @@ export const appConfig: ApplicationConfig = {
       suffix: '.json',
     }),
 
-    provideFirebaseApp(() => initializeApp(FirebaseCredentials.getFirebaseCredentials())),
+    provideFirebaseApp(() =>
+      initializeApp(FirebaseCredentials.getFirebaseCredentials())
+    ),
     provideAuth(() => getAuth()),
     // DRY: Helper to get emulator host if using emulator from ionic_setup
     (() => {

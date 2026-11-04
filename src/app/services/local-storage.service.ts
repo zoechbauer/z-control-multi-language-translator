@@ -103,6 +103,9 @@ export class LocalStorageService {
    */
   statisticsSelectedMonth$ = this.statisticsSelectedMonthSubject.asObservable();
 
+  /**
+   * Initializes the local storage.
+   */
   private async initStorage() {
     await this.storage.create();
   }
@@ -265,6 +268,11 @@ export class LocalStorageService {
     }
   }
 
+  /**
+   * Sets the target language names based on the base language and target language codes.
+   * @param baseLang The base language code
+   * @param langs Array of target language codes
+   */
   private async setTargetLanguageNames(baseLang: string, langs: string[]) {
     const targetLanguagesName: string =
       await this.googleTranslateService.getFormattedTargetLanguageNamesForCodes(
@@ -274,6 +282,10 @@ export class LocalStorageService {
     this.targetLanguagesNameWithLineBreaksSubject.next(targetLanguagesName);
   }
 
+  /**
+   * Determines the default language for the mobile device.
+   * @returns The default language code (e.g., "de" or "en")
+   */
   private getMobileDefaultLanguage(): string {
     const lang = navigator.language.split('-')[0]; // e.g. "de-DE" -> "de"
     return /(de|en)/gi.test(lang) ? lang : 'en';
@@ -315,6 +327,11 @@ export class LocalStorageService {
     }
   }
 
+  /**
+   * Retrieves the currently selected statistics display mode from local storage.
+   * If no value is found, defaults to DisplayMode.User.
+   * @returns The resolved display mode
+   */
   async getStatisticsDisplayMode(): Promise<DisplayMode> {
     let displayMode: DisplayMode;
     const rawValue = await this.storage.get(LocalStorage.StatisticsDisplayMode);

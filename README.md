@@ -12,6 +12,7 @@ Enjoy a clean, accessible design, multi-language UI, and built-in help — all w
 - **Instant translation**: Translate text up to 100 characters into up to 5 selected languages using Google Translate
 - **Text-to-speech**: Listen to translated text with built-in speech output (supports 100+ languages)
 - **Multi-language support**: UI available in English and German; translate to/from 100+ languages
+- **Offline indicator**: Shows when the app is offline and unable to access the translation service and text-to-speech functionality
 - **Smart language selection**: Automatically exclude base language from target language options
 - **Translation statistics**: View detailed monthly translation statistics showing character usage and quota remaining
 - **Shared monthly quota**: Free tier with 500,000 characters per month shared across all users
@@ -26,12 +27,15 @@ Download now for free and translate, listen, and learn with ease!
 
 ## Download & Online Access
 
-- **Web App:**  
-  [Run the app online (Firebase Hosting)](https://z-control-translator.web.app/)
+### Web Application
 
-- **Native Mobile App on Android devices:**
-  [Get the app on Google Play Store](https://play.google.com/store/apps/details?id=at.zcontrol.zoe.translator) — currently available through closed testing.
-  Installation and setup guidance is included in the app's help section.
+[Run the app online (Firebase Hosting)](https://z-control-translator.web.app/)
+
+### Native Mobile App on Android devices
+
+[Get the app on Google Play Store](https://play.google.com/store/apps/details?id=at.zcontrol.zoe.translator) — currently available through closed testing.
+
+Installation and setup guidance is included in the app's help section.
 
 ---
 
@@ -51,7 +55,7 @@ Download now for free and translate, listen, and learn with ease!
 
 ## 📁 Project Structure
 
-```
+```text
 multi-language-translator/
 ├── docs/                        # Documentation and guides
 │   ├── anonymous-login.md
@@ -205,12 +209,14 @@ The app will open at `http://localhost:4200/` in your browser.
 
 For local testing with Firestore emulator:
 
-*Backend*
+#### Backend
+
 - Start Firebase emulator suite in [z-control Backend Functions](https://github.com/zoechbauer/z-control-backend-functions) repository
 
-*Frontend*
-- Update environment.ts in this app to use Firestore emulator
-- Run ionic serve
+#### Frontend
+
+1. Update environment.ts in this app to use Firestore emulator
+2. Run ionic serve
 
 See [local-testing-guide-secureTranslate.md](docs/local-testing-guide-secureTranslate.md) for detailed instructions.
 
@@ -228,6 +234,7 @@ npm run test:watch
 # Run tests with code coverage
 npm run test:coverage
 ```
+
 #### Backend Tests (Vitest + Istanbul)
 
 See [z-control Backend Functions](https://github.com/zoechbauer/z-control-backend-functions) repository documentation for backend testing instructions, as the backend code and tests are maintained there.

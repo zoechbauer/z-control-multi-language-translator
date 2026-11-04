@@ -14,6 +14,9 @@ export class FooterComponent {
 
   showDetails = false;
 
+  /**
+   * Returns the mailto link for feedback emails.
+   */
   get mailtoLink() {
     return 'mailto:zcontrol.app.qr@gmail.com?subject=z-control%20Multi%20Translator%20App%20Feedback';
   }

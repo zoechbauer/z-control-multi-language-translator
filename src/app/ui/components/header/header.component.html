@@ -13,10 +13,22 @@
       ></app-logo>
     </ion-buttons>
     <ion-title *ngIf="onTranslateTab">
-      <b>{{ !isLargeScreen ? ('HEADER.CURRENT_PAGE.TRANSLATE_SHORT' | translate) : ('HEADER.CURRENT_PAGE.TRANSLATE_LONG' | translate:{countTargetLanguages: selectedTargetLanguages.length}) }}</b>
+      <div>
+        {{
+          !isLargeScreen
+            ? ("HEADER.CURRENT_PAGE.TRANSLATE_SHORT" | translate)
+            : ("HEADER.CURRENT_PAGE.TRANSLATE_LONG" | translate:{countTargetLanguages: selectedTargetLanguages.length})
+        }}
+      </div>
+      <div *ngIf="connectivityService.offlineChanged$ | async" class="is-offline">
+        {{ "HEADER.NETWORK_OFFLINE" | translate }}
+      </div>
     </ion-title>
     <ion-title *ngIf="onSettingsTab">
-      <ion-title>{{ "SETTINGS.TITLE" | translate }}</ion-title>
+      <div>{{ "SETTINGS.TITLE" | translate }}</div>
+      <div *ngIf="connectivityService.offlineChanged$ | async" class="is-offline">
+        {{ "HEADER.NETWORK_OFFLINE" | translate }}
+      </div>
     </ion-title>
     <ion-buttons slot="end">
       <ion-button

@@ -53,19 +53,32 @@ export class LanguageMultiSelectComponent implements OnInit {
   filteredLanguages: GoogleLanguage[] = [];
   selection = new Set<string>();
 
+  /**
+   * Initializes the component by setting the filtered languages and selection.
+   */
   ngOnInit() {
     this.filteredLanguages = [...this.allLanguages];
     this.selectedCodes.forEach((c) => this.selection.add(c));
   }
 
+  /**
+   * Returns the maximum number of target languages allowed.
+   */
   get maxTargetLanguages(): number {
     return AppConstants.maxTargetLanguages;
   }
 
+  /**
+   * Returns the count of selected target languages.
+   */
   get selectedLanguagesCount(): number {
     return this.selection.size;
   }
 
+  /**
+   * Returns a string representation of the selected languages in the format 
+   * "baseLang -> selectedLanguages, e.g., 'de -> en, fr, nl'".
+   */
   get selectedLanguages(): string {
     const selected = Array.from(this.selection)
       .sort((a, b) => a.localeCompare(b))
@@ -73,6 +86,11 @@ export class LanguageMultiSelectComponent implements OnInit {
     return this.baseLang + ' -> ' + selected;
   }
 
+  /**
+   * Returns the tooltip text for the checkbox of the given language.
+   * @param language The language code.
+   * @returns The tooltip text.
+   */
   getCheckboxTooltip(language: string): string {
     return this.isChecked(language)
       ? this.translate.instant(
@@ -83,6 +101,10 @@ export class LanguageMultiSelectComponent implements OnInit {
         );
   }
 
+  /**
+   * Filters the list of languages based on the search term.
+   * @param ev The search event containing the search term.
+   */
   filter(ev: any) {
     const term = (ev.target.value || '').toLowerCase();
     this.searchTerm = term;
@@ -91,18 +113,29 @@ export class LanguageMultiSelectComponent implements OnInit {
     );
   }
 
+  /**
+   * Clears the search input and resets the filtered languages to all languages.
+   * @param searchbar The searchbar element to clear.
+   */
   clearSearch(searchbar: any) {
     searchbar.value = '';
     this.searchTerm = '';
     this.filteredLanguages = [...this.allLanguages];
   }
 
+  /**
+   * Filters the list of languages to show only the selected ones.
+   */
   filterSelectedLanguages() {
     this.filteredLanguages = this.allLanguages.filter((l) =>
       this.selection.has(l.language)
     );
   }
 
+  /**
+   * adds or removes the given language from the selection.
+   * @param lang The language to toggle.
+   */
   toggle(lang: GoogleLanguage) {
     if (this.selection.has(lang.language)) {
       this.selection.delete(lang.language);
@@ -113,10 +146,18 @@ export class LanguageMultiSelectComponent implements OnInit {
     }
   }
 
+  /**
+   * Checks if the given language is selected.
+   * @param language The language code to check.
+   * @returns True if the language is selected, false otherwise.
+   */
   isChecked(language: string): boolean {
     return this.selection.has(language);
   }
 
+  /**
+   * Closes the modal and returns the selected languages.
+   */
   async closeModal() {
     await this.modalController.dismiss(Array.from(this.selection));
   }

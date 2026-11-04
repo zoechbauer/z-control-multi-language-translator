@@ -51,22 +51,37 @@ export class MarkdownViewerComponent implements OnInit {
   markdown: string = '';
   showSpinner: boolean = true;
 
+  /**
+   * Determines if the app is running in a native environment.
+   */
   get isNative(): boolean {
     return this.utilsService.isNative;
   }
 
+  /**
+   * Loads the markdown changelog on component initialization.
+   */
   ngOnInit() {
     this.loadMarkdownChangelog();
   }
 
+  /**
+   * Closes the modal containing the markdown viewer.
+   */
   async closeModal() {
     await this.modalController.dismiss();
   }
 
+  /**
+   * Scrolls the content to the top.
+   */
   async scrollToTop() {
     await this.content.scrollToTop(300);
   }
 
+  /**
+   * Loads the markdown changelog from the specified path.
+   */
   private loadMarkdownChangelog() {
     this.http.get(this.fullChangeLogPath, { responseType: 'text' }).subscribe({
       next: (data) => {

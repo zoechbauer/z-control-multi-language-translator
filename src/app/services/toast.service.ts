@@ -38,6 +38,11 @@ export class ToastService {
     });
   }
 
+  /**
+   * Creates and presents a toast message with the given options.
+   * @param translatedToastMessage The message to display (already translated).
+   * @param anchorId Optional anchor ID for positioning the toast.
+   */
   async showToastMessage(
     translatedToastMessage: string,
     anchorId?: ToastAnchor
@@ -65,6 +70,10 @@ export class ToastService {
     await toast.present();
   }
 
+  /**
+   * Determines the position of the toast based on the device type.
+   * @returns 'top' for mobile devices, 'bottom' for desktop devices.
+   */
   private getToastPosition(): 'top' | 'bottom' {
     if (this.utilsService.isDesktop) {
       return 'bottom';
@@ -73,6 +82,12 @@ export class ToastService {
     return 'top';
   }
 
+  /**
+   * Determines the anchor element for the toast based on the device type and provided anchor ID.
+   * If Anchor ID is not provided, the default anchor for mobile devices is SettingsPage.
+   * @param anchorId Optional anchor ID for positioning the toast.
+   * @returns The anchor element ID or undefined if no anchor should be set.
+   */
   private getToastAnchor(anchorId?: ToastAnchor): string | undefined {
     if (this.utilsService.isDesktop) {
       return undefined; // Do not set anchor on desktop

@@ -10,6 +10,20 @@ This project uses a simplified major.minor versioning scheme:
 - Minor versions indicate new features, improvements, and bug fixes.
 - Patch numbers are intentionally omitted; all changes are released as major or minor versions.
 
+## [2.11] – 2026-11-04
+
+### 🚀 Improvements
+
+- Added offline detection to disable time-critical actions and display a clear status indicator in the header when the app is offline, improving reliability and preventing failed operations.
+- Expanded the help page with guidance on offline behavior.
+
+### 🔧 Internal
+
+- Improved handling of TTS rate and pitch conversion to plugin format, ensuring consistent behavior across different platforms.
+- Added function documentation where it was missing to improve clarity and maintainability.
+- Added documentation for the offline connectivity handling flow, including the global connectivity listener, HTTP fallback handling, persistent header state, native platform connectivity behavior, and debounce strategy used to keep the app status reliable while offline.
+- Updated unit tests; test suite contains **686 specs with 99.6% statement coverage**.
+
 ## [2.10] – 2026-10-22
 
 ### 🔧 Internal

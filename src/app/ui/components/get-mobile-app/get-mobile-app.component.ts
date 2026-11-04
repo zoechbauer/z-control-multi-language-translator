@@ -25,6 +25,9 @@ export class GetMobileAppComponent {
   @Input() lang!: string;
   LogoType = LogoType;
 
+  /**
+   * Returns the maximum number of characters that can be translated per month for free.
+   */
   get maxTranslateCharsLengthPerMonth(): number {
     return AppConstants.maxFreeTranslateCharsPerMonth;
   }

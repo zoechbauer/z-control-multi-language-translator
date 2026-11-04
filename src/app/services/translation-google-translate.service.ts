@@ -1,5 +1,3 @@
-// translation.service.ts
-
 import {
   inject,
   Injectable,
@@ -73,6 +71,10 @@ export class TranslationGoogleTranslateService {
     }
   }
 
+  /**
+   * Creates a callable function for the secureTranslate Firebase Cloud Function.
+   * @returns A callable function that can be used to invoke the secureTranslate Cloud Function.
+   */
   private createSecureTranslateCallable() {
     return runInInjectionContext(this.injector, () =>
       httpsCallable<SecureTranslateData, TranslationResult>(

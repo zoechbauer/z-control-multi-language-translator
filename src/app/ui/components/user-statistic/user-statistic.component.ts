@@ -47,13 +47,20 @@ export class UserStatisticComponent implements OnInit, OnDestroy {
   yearMonth: string = FireStoreConstants.currentYearMonthPath();
   private readonly subscriptions: Subscription[] = [];
 
+  /**
+   * Determines if the column should be hidden based on the device orientation and platform.
+   */
   get hideColumn(): boolean {
     return this.utilsService.isPortrait && this.utilsService.isNative;
   }
 
+  /**
+   * Initializes the component and sets up subscriptions for updates.
+   */
   ngOnInit() {
     void this.updateIsContingentExceeded();
     void this.updateTranslationStatistics();
+
     this.subscriptions.push(
       this.firestoreUtilsService.statisticsRefresh$.subscribe(() => {
         void this.updateIsContingentExceeded();
@@ -62,16 +69,25 @@ export class UserStatisticComponent implements OnInit, OnDestroy {
     );
   }
 
+  /**
+   * Updates the contingent exceeded status by checking with the Firestore service.
+   */
   private async updateIsContingentExceeded() {
     this.isContingentExceeded =
       await this.firestoreUtilsService.isContingentExceeded();
   }
 
+  /**
+   * Updates the translation statistics by fetching the displayed user contingent data.
+   */
   private async updateTranslationStatistics() {
     this.displayedContingentData =
       await this.firestoreUtilsService.getDisplayedUserContingentData();
   }
 
+  /**
+   * Unsubscribes from all subscriptions when the component is destroyed.
+   */
   ngOnDestroy(): void {
     this.subscriptions.forEach((sub) => sub.unsubscribe());
   }

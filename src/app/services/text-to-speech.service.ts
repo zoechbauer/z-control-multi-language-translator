@@ -30,11 +30,25 @@ export class TextSpeechService {
   }
 
   /**
+   * Gets the current TTS rate in plugin format.
+   */
+  get ttsRate(): number {
+    return this._ttsRate;
+  }
+
+  /**
    * Sets the TTS rate (speed) for speech synthesis.
    * Accepts a value in the range 0-100, which is converted to plugin format.
    */
   set ttsRate(rate: number) {
     this._ttsRate = this.convertValueToPluginFormat(rate);
+  }
+
+  /**
+   * Gets the current TTS pitch in plugin format.
+   */
+  get ttsPitch(): number {
+    return this._ttsPitch;
   }
 
   /**
@@ -45,7 +59,8 @@ export class TextSpeechService {
     this._ttsPitch = this.convertValueToPluginFormat(pitch);
   }
 
-  private readonly isNative: boolean;
+  private isNative = false;
+  private isInitialized = false;
   private _ttsRate: number = 1.0;
   private _ttsPitch: number = 1.0;
   private _ttsSupportedLanguagesMap: { [lang: string]: boolean } = {};
@@ -53,23 +68,29 @@ export class TextSpeechService {
   private ttsSupportedLanguagesforMobilesCache: { [lang: string]: boolean } =
     {};
 
-  constructor() {
+  /**
+   * Initializes the TTS service by setting up platform detection, syncing stored TTS settings,
+   * loading supported languages, and subscribing to language changes.
+   */
+  async init(): Promise<void> {
+    if (this.isInitialized) {
+      return;
+    }
+
     this.isNative =
       this.platform.is('capacitor') || this.platform.is('cordova');
+
     this.localStorageService.textToSpeechValues$.subscribe((ttsValues) => {
       this.ttsRate = ttsValues.rate;
       this.ttsPitch = ttsValues.pitch;
     });
-  }
 
-  /**
-   * Initializes the TTS service by loading supported languages and subscribing to language changes.
-   */
-  async init(): Promise<void> {
     await this.loadTtsSupportedLanguagesForMobiles();
     this.localStorageService.targetLanguages$.subscribe((langs) => {
       this.updateTtsSupportedLanguagesMap(this.isNative, langs || []);
     });
+
+    this.isInitialized = true;
   }
 
   private async loadTtsSupportedLanguagesForMobiles(): Promise<void> {

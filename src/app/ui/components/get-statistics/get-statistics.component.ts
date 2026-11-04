@@ -110,10 +110,16 @@ export class GetStatisticsComponent implements OnInit, OnDestroy {
   private _statisticsData: StatisticsData | null = null;
   private isPortrait = true;
 
+  /**
+   * Returns the statistics data for the component.
+   */
   get statisticsData(): StatisticsData | null {
     return this._statisticsData;
   }
 
+  /**
+   * Returns the tooltip text for the current display mode.
+   */
   get displayModeTooltip(): string {
     return this.displayMode === DisplayMode.Programmer
       ? this.translate.instant(
@@ -122,6 +128,9 @@ export class GetStatisticsComponent implements OnInit, OnDestroy {
       : this.translate.instant('SETTINGS.STATISTICS.DISPLAY_MODE_USER_TOOLTIP');
   }
 
+  /**
+   * Sets the statistics data for the component and updates the displayed user statistics rows.
+   */
   set statisticsData(value: StatisticsData | null) {
     this._statisticsData = value;
     this.allUserStatsRows = (value?.displayedUserStatistics ?? []).map(
@@ -136,32 +145,53 @@ export class GetStatisticsComponent implements OnInit, OnDestroy {
     this.applyUserStatsFilter();
   }
 
+  /**
+   * Returns whether the column should be hidden based on the current orientation.
+   */
   get hideColumn(): boolean {
     return this.isPortrait;
   }
 
+  /**
+   * Returns whether the column should be hidden if the display mode is User or the orientation is portrait.
+   */
   get hideColumnIfUserOrPortrait(): boolean {
     return this.isPortrait || this.displayMode === DisplayMode.User;
   }
 
+  /**
+   * Returns whether the app is running in a native environment.
+   */
   get isNative(): boolean {
     return this.utilsService.isNative;
   }
 
+  /**
+   * Returns whether the app is running with the Firebase emulator.
+   */
   get isFirebaseEmulator(): boolean {
     return environment.app.useFirebaseEmulator;
   }
 
+  /**
+   * Returns whether the "All Months" option is selected in the filter.
+   */
   get isAllMonthsSelected(): boolean {
     return this.filterSelectedMonth === AllMonthsOption.SelectOptionValue;
   }
 
+  /**
+   * Initializes the component by setting up subscriptions, event listeners, and loading initial data.
+   */
   ngOnInit(): void {
     this.setupSubscriptions();
     this.setupEventListeners();
     void this.init();
   }
 
+  /**
+   * Sets up subscriptions for statistics and device refresh events.
+   */
   private setupSubscriptions(): void {
     this.subscriptions.push(
       this.firestoreUtilsService.statisticsRefresh$.subscribe(async () => {
@@ -180,6 +210,9 @@ export class GetStatisticsComponent implements OnInit, OnDestroy {
     );
   }
 
+  /**
+   * Sets up event listeners for window resize and orientation change events.
+   */
   private setupEventListeners(): void {
     window.addEventListener('resize', () => {
       this.isPortrait = this.utilsService.isPortrait;
@@ -190,6 +223,9 @@ export class GetStatisticsComponent implements OnInit, OnDestroy {
     });
   }
 
+  /**
+   * Initializes the component by loading user and contingent data, and calculating statistics.
+   */
   async init() {
     this.isLoading = true;
     this.searchTerm = '';
@@ -249,11 +285,19 @@ export class GetStatisticsComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Handles changes to the search term input by updating the searchTerm property
+   * and applying the user statistics filter.
+   */
   onSearchTermChange(value: string | null | undefined): void {
     this.searchTerm = value ?? '';
     this.applyUserStatsFilter();
   }
 
+  /**
+   * Tracks user statistics rows by their unique user ID.
+   * This helps Angular efficiently update the DOM when the list changes.
+   */
   trackByUserId(index: number, userStat: DisplayedUserStatisticsRow): string {
     return userStat.userId;
   }
@@ -320,6 +364,9 @@ export class GetStatisticsComponent implements OnInit, OnDestroy {
     );
   }
 
+  /**
+   * Returns the section header text for the given translation key, including the selected month.
+   */
   getSectionHeader(translationKey: string): string {
     let selectedMonth: string;
 
@@ -334,6 +381,9 @@ export class GetStatisticsComponent implements OnInit, OnDestroy {
     return `${this.translate.instant(translationKey)}: ${selectedMonth}`;
   }
 
+  /**
+   * Sets the initial filter values for display mode and selected month from local storage.
+   */
   private async setFilterValues(): Promise<void> {
     this.displayMode =
       await this.localStorageService.getStatisticsDisplayMode();
@@ -349,6 +399,10 @@ export class GetStatisticsComponent implements OnInit, OnDestroy {
     this.selectedMonthForStatisticsSections = this.filterSelectedMonth;
   }
 
+  /**
+   * Handles the filter data action by updating the selected month and display mode,
+   * storing them in local storage, and triggering a data reload.
+   */
   async onFilterData(): Promise<void> {
     this.selectedMonthForStatisticsSections = this.filterSelectedMonth;
     this.displayMode = this.selectedDisplayMode;
@@ -369,10 +423,18 @@ export class GetStatisticsComponent implements OnInit, OnDestroy {
     await this.init();
   }
 
+  /**
+   * Checks if the given user ID matches the current user's ID.
+   */
   isCurrentUser(userId: string): boolean {
     return userId === this.currentUserUid;
   }
 
+  /**
+   * Opens a detailed view of the user's statistics.
+   * @param lang The language to display the details in.
+   * @param userStatistic The statistics of the user to display.
+   */
   async showDetailInfos(
     lang: string,
     userStatistic: DisplayedUserStatistics
@@ -380,6 +442,11 @@ export class GetStatisticsComponent implements OnInit, OnDestroy {
     await this.utilsService.openUserDetail(lang, userStatistic, this.displayMode);
   }
 
+  /**
+   * Formats the given date and time according to the current display mode.
+   * @param dateTime The date and time to format.
+   * @returns The formatted date and time as a string.
+   */
   getFormatDateTime(dateTime: Date | null): string {
     if (this.displayMode === DisplayMode.Programmer) {
       return this.utilsService.formatDateTimeISO(dateTime);
@@ -388,6 +455,9 @@ export class GetStatisticsComponent implements OnInit, OnDestroy {
     return this.utilsService.formatDateISO(dateTime);
   }
 
+  /**
+   * Cleans up subscriptions when the component is destroyed.
+   */
   ngOnDestroy(): void {
     this.subscriptions.forEach((sub) => sub.unsubscribe());
   }

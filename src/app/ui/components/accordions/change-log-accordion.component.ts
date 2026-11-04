@@ -30,6 +30,9 @@ export class ChangeLogAccordionComponent {
   @Input() lang!: string;
   @Output() ionChange = new EventEmitter<void>();
 
+  /**
+   * Emits the ionChange event to notify parent components that the changelog accordion has been opened.
+   */
   openChangelog() {
     this.ionChange.emit();
   }

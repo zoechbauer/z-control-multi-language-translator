@@ -19,6 +19,9 @@ This folder contains categorized guides, troubleshooting steps, and best practic
 - **capacitor-8-upgrade-checklist.md**  
   Step-by-step instructions for upgrading from Capacitor 7 to 8, including dependency updates, Gradle configuration, and Kotlin fixes.
 
+- **offline-connectivity-handling.md**  
+  Guide for handling offline connectivity in the app, including displaying offline-status notifications and graceful error handling when the network is unavailable.
+  
 ### Unit Testing
 
 Guides for setting up, running, and improving Angular unit tests with Karma and Jasmine, including practical fixes and learning resources.

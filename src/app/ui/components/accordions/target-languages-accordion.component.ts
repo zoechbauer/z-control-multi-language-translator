@@ -50,15 +50,24 @@ export class TargetLanguagesAccordionComponent implements OnInit, OnDestroy {
   isLoading = false;
   private readonly subscriptions: Subscription[] = [];
 
+  /**
+   * Returns the maximum number of target languages allowed.
+   */
   get maxTargetLanguages(): number {
     return AppConstants.maxTargetLanguages;
   }
 
+  /**
+   * Initializes the component by loading selected target languages and supported languages.
+   */
   ngOnInit(): void {
     this.loadSelectedTargetLanguages();
     this.loadSupportedLanguagesWithoutBaseLanguage();
   }
 
+  /**
+   * Opens the language selection modal for choosing target languages.
+   */
   async openLanguageSelect(): Promise<void> {
     this.isLoading = true;
     const modal = await this.modalController.create({
@@ -79,6 +88,9 @@ export class TargetLanguagesAccordionComponent implements OnInit, OnDestroy {
     this.isLoading = false;
   }
 
+  /**
+   * Loads the selected target languages from local storage.
+   */
   private loadSelectedTargetLanguages(): void {
     this.subscriptions.push(
       this.localStorage.targetLanguages$.subscribe((langs: string[]) => {
@@ -87,6 +99,9 @@ export class TargetLanguagesAccordionComponent implements OnInit, OnDestroy {
     );
   }
 
+  /**
+   * Loads the supported languages excluding the base language.
+   */
   private loadSupportedLanguagesWithoutBaseLanguage(): void {
     this.subscriptions.push(
       this.googleTranslateService
@@ -99,6 +114,9 @@ export class TargetLanguagesAccordionComponent implements OnInit, OnDestroy {
     );
   }
 
+  /**
+   * Cleans up subscriptions and other resources when the component is destroyed.
+   */
   ngOnDestroy(): void {
     this.subscriptions.forEach((sub) => sub.unsubscribe());
   }

@@ -64,6 +64,9 @@ export class FirebaseFirestoreService {
     this.injector = inject(Injector);
   }
 
+  /**
+   * Returns whether the current device is recognized as a programmer device.
+   */
   get isProgrammerDevice(): boolean {
     return this.cachedIsProgrammerDevice;
   }
@@ -260,6 +263,12 @@ export class FirebaseFirestoreService {
     }
   }
 
+  /**
+   * Checks if the given user has translations in the specified month.
+   * @param userId The UID of the user
+   * @param month The month to check for translations
+   * @returns True if the user has translations in the specified month, false otherwise
+   */
   private userHasTranslationsInMonth(userId: string, month: string): boolean {
     const translationsForMonth = this.cachedTranslations.get(month);
     if (translationsForMonth) {
@@ -302,6 +311,9 @@ export class FirebaseFirestoreService {
     }
   }
 
+  /**
+   * Retrieves the device information for the current device.
+   */
   private get deviceInfo(): DeviceInfo {
     return DeviceUtils.getDeviceInfo();
   }
@@ -333,6 +345,10 @@ export class FirebaseFirestoreService {
     }
   }
 
+  /**
+   * Determines if the current device is recognized as a programmer device.
+   * @returns True if the current device is a programmer device, false otherwise
+   */
   public async getIsProgrammerDevice(): Promise<boolean> {
     try {
       const callable = runInInjectionContext(this.injector, () =>
@@ -444,6 +460,11 @@ export class FirebaseFirestoreService {
     }
   }
 
+  /**
+   * Retrieves an HTTPS callable function from Firebase Functions.
+   * @param functionName The name of the Firebase Function to call
+   * @returns The callable function
+   */
   private getHttpsCallable(functionName: string) {
     return httpsCallable(this.functions, functionName);
   }
@@ -487,10 +508,20 @@ export class FirebaseFirestoreService {
     }
   }
 
+  /**
+   * Retrieves a Firestore document reference for the specified path.
+   * @param path The path to the Firestore document
+   * @returns DocumentReference<DocumentData> The Firestore document reference
+   */
   private getFirestoreDoc(path: string): DocumentReference<DocumentData> {
     return doc(this.firestore, path);
   }
 
+  /**
+   * Retrieves a Firestore document snapshot for the specified document reference.
+   * @param docRef The Firestore document reference
+   * @returns Promise<DocumentSnapshot<DocumentData>> The Firestore document snapshot
+   */
   private getFirestoreDocSnapshot(
     docRef: DocumentReference<DocumentData>
   ): Promise<DocumentSnapshot<DocumentData>> {
@@ -692,6 +723,11 @@ export class FirebaseFirestoreService {
     );
   }
 
+  /**
+   * Retrieves a Firestore collection reference for the specified path.
+   * @param path The path to the Firestore collection
+   * @returns CollectionReference<DocumentData> The Firestore collection reference
+   */
   private getDocs(
     collectionRef: ReturnType<FirebaseFirestoreService['getCollection']>
   ): Promise<QuerySnapshot<DocumentData>> {

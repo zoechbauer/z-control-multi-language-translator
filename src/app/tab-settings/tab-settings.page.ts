@@ -83,6 +83,9 @@ export class TabSettingsPage implements OnInit, OnDestroy {
   isLoading = true;
   private readonly subscriptions: Subscription[] = [];
 
+  /**
+   * Initializes the component, sets up subscriptions, and configures event listeners.
+   */
   ngOnInit() {
     this.isLoading = true;
     this.showAllAccordions = true;
@@ -91,6 +94,9 @@ export class TabSettingsPage implements OnInit, OnDestroy {
     this.setupEventListeners();
   }
 
+  /**
+   * Sets up subscriptions for local storage changes, logo clicks, and text-to-speech values.
+   */
   private setupSubscriptions() {
     this.subscriptions.push(
       this.localStorage.selectedLanguage$.subscribe(async (lang) => {
@@ -111,21 +117,35 @@ export class TabSettingsPage implements OnInit, OnDestroy {
     );
   }
 
+  /**
+   * Opens the feedback accordion by setting the openAccordion value.
+   */
   private openFeedbackAccordion() {
     this.openAccordion = null;
     this.openAccordion = 'z-control';
   }
 
+  /**
+   * Sets up event listeners for window resize events to show or hide the IonTabBar.
+   */
   private setupEventListeners(): void {
     window.addEventListener('resize', () => {
       this.utilsService.showOrHideIonTabBar();
     });
   }
 
+  /**
+   * Returns true if the app is running on a native platform (Capacitor/Cordova).
+   */
   get isNative(): boolean {
     return this.utilsService.isNative;
   }
 
+  /**
+   * Handles changes to the accordion group, updating the openAccordion value and refreshing statistics if needed.
+   * @param event The custom event containing the new accordion value.
+   * @param content The IonContent element associated with the accordion.
+   */
   onAccordionGroupChange(event: CustomEvent, content: IonContent) {
     const value = this.normalizeAccordionValue(event?.detail?.value);
 
@@ -146,6 +166,11 @@ export class TabSettingsPage implements OnInit, OnDestroy {
     this.showAllAccordions = this.openAccordion == null;
   }
 
+  /**
+   * Normalizes the raw accordion value to a valid AccordionValue, null, or undefined.
+   * @param rawValue The raw value emitted by the accordion group.
+   * @returns {AccordionValue | null | undefined} The normalized accordion value.
+   */
   private normalizeAccordionValue(
     rawValue: unknown
   ): AccordionValue | null | undefined {
@@ -164,6 +189,10 @@ export class TabSettingsPage implements OnInit, OnDestroy {
     return undefined;
   }
 
+  /**
+   * Handles changes to the selected language, updating local storage and translation settings.
+   * @param event The event containing the new language value.
+   */
   async onLanguageChange(event: any) {
     const lang = event.detail?.value;
     if (lang) {
@@ -174,6 +203,10 @@ export class TabSettingsPage implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Removes the base language from the list of target languages in local storage.
+   * @param baseLang The base language to remove.
+   */
   private async removeBaseLangFromTargetLanguages(baseLang: string) {
     const targetLangs = this.localStorage.targetLanguagesSubject.getValue();
     if (targetLangs.includes(baseLang)) {
@@ -182,6 +215,10 @@ export class TabSettingsPage implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Handles changes to the target languages, updating local storage and TTS supported languages.
+   * @param languages The array of selected target languages.
+   */
   async onTargetLanguagesChange(languages: string[]) {
     if (languages) {
       await this.localStorage.saveTargetLanguages(languages);
@@ -192,19 +229,33 @@ export class TabSettingsPage implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Handles changes to the text-to-speech values, updating local storage.
+   * @param values The new TTS values to save.
+   */
   async onChangeTtsValue(values: any) {
     await this.localStorage.saveTextToSpeechValues(values);
   }
 
+  /**
+   * Shows all accordions by resetting the openAccordion value and setting the showAllAccordions flag.
+   */
   showAll() {
     this.openAccordion = null;
     this.showAllAccordions = true;
   }
 
+  /**
+   * Opens the changelog modal dialog.
+   */
   async openChangelog() {
     await this.utilsService.openChangelog();
   }
 
+  /**
+   * Retrieves the formatted version information of the application.
+   * @returns {string} The version string in the format "major.minor (date)".
+   */
   get versionInfo() {
     const { major, minor, date } = {
       major: environment.version.major,
@@ -214,6 +265,9 @@ export class TabSettingsPage implements OnInit, OnDestroy {
     return `${major}.${minor} (${date})`;
   }
 
+  /**
+   * Cleans up subscriptions when the component is destroyed.
+   */
   ngOnDestroy(): void {
     this.subscriptions.forEach((sub) => sub.unsubscribe());
   }
