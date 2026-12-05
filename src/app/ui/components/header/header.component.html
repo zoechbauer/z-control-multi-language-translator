@@ -4,6 +4,15 @@
 >
   <ion-toolbar color="primary" [class.landscape]="!utilsService.isPortrait">
     <ion-buttons slot="start">
+      <ion-button
+        *ngIf="showBackButton"
+        id="go-back"
+        fill="clear"
+        (click)="goBack($event)"
+        (keydown.enter)="goBack($event)"
+        title="{{ 'HEADER.TOOLTIP.GO_BACK' | translate }}"
+        ><ion-icon name="arrow-back-outline" slot="icon-only"></ion-icon>
+      </ion-button>
       <app-logo
         [type]="LogoType.Company"
         (click)="goToSettingsAndOpenFeedback()"

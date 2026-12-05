@@ -1239,26 +1239,28 @@ describe('FirebaseFirestoreService', () => {
       expect(result).toEqual([users[1]]);
     });
 
-    const TEST_NAME =
-      'should include user from another creation month when cached translations exist for selected month';
-    it(TEST_NAME, async () => {
-      spyOn<any>(service, 'getDocs').and.resolveTo(
-        createSnapshotMock(users) as any
-      );
+    it(
+      'should include user from another creation month ' +
+        'when cached translations exist for selected month',
+      async () => {
+        spyOn<any>(service, 'getDocs').and.resolveTo(
+          createSnapshotMock(users) as any
+        );
 
-      (service as any).cachedTranslations.set('2026-03', [
-        {
-          userId: 'uid2',
-          translatedCharCount: 10,
-          targetLanguages: ['de'],
-          lastTranslationDate: new Date('2026-03-10T00:00:00.000Z'),
-        },
-      ]);
+        (service as any).cachedTranslations.set('2026-03', [
+          {
+            userId: 'uid2',
+            translatedCharCount: 10,
+            targetLanguages: ['de'],
+            lastTranslationDate: new Date('2026-03-10T00:00:00.000Z'),
+          },
+        ]);
 
-      const result = await service.getUsers('2026-03');
+        const result = await service.getUsers('2026-03');
 
-      expect(result).toEqual([users[0], users[1]]);
-    });
+        expect(result).toEqual([users[0], users[1]]);
+      }
+    );
 
     it('should not include user from another month when cached translatedCharCount is zero', async () => {
       spyOn<any>(service, 'getDocs').and.resolveTo(
@@ -1584,24 +1586,25 @@ describe('FirebaseFirestoreService', () => {
     });
 
     describe('getCollection and getDocs', () => {
-      const TEST_NAME =
+      it(
         'should execute getCollection path directly in getAllUserTranslationStatisticsForMonth ' +
-        'and handle failure';
-      it(TEST_NAME, async () => {
-        spyOn(console, 'error');
-        spyOn(utilsServiceMock, 'getCurrentMonth').and.returnValue('2026-03');
+          'and handle failure',
+        async () => {
+          spyOn(console, 'error');
+          spyOn(utilsServiceMock, 'getCurrentMonth').and.returnValue('2026-03');
 
-        // month !== currentMonth to avoid cache shortcut
-        const result = await (
-          service as any
-        ).getAllUserTranslationStatisticsForMonth('2026-02');
+          // month !== currentMonth to avoid cache shortcut
+          const result = await (
+            service as any
+          ).getAllUserTranslationStatisticsForMonth('2026-02');
 
-        expect(result).toEqual([]);
-        expect(console.error).toHaveBeenCalledWith(
-          'Error fetching all user statistics for month 2026-02:',
-          jasmine.anything()
-        );
-      });
+          expect(result).toEqual([]);
+          expect(console.error).toHaveBeenCalledWith(
+            'Error fetching all user statistics for month 2026-02:',
+            jasmine.anything()
+          );
+        }
+      );
 
       it('should execute getDocs path in getAllUserTranslationStatisticsForMonth and handle failure', async () => {
         spyOn(console, 'error');

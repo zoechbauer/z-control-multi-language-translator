@@ -882,32 +882,32 @@ describe('FirebaseFirestoreUtilsService', () => {
         );
       });
 
-      const TEST_NAME =
+      it(
         'should sort displayedUserStatistics by translation date descending or creation date descending ' +
-        'if feature usage date is not available';
-      it(TEST_NAME, async () => {
-        localStorageServiceMock.getStatisticsDisplayMode.and.resolveTo(
-          DisplayMode.Programmer
-        );
-        localStorageServiceMock.statisticsDisplayMode$ = of(
-          DisplayMode.Programmer
-        );
+          'if feature usage date is not available',
+        async () => {
+          localStorageServiceMock.getStatisticsDisplayMode.and.resolveTo(
+            DisplayMode.Programmer
+          );
+          localStorageServiceMock.statisticsDisplayMode$ = of(
+            DisplayMode.Programmer
+          );
 
-        const isProgrammerDevice = true;
-        const result: StatisticsData = await service.getDisplayedUserStatistics(
-          isProgrammerDevice
-        );
-        const userStatsResult = result.displayedUserStatistics;
+          const isProgrammerDevice = true;
+          const result: StatisticsData =
+            await service.getDisplayedUserStatistics(isProgrammerDevice);
+          const userStatsResult = result.displayedUserStatistics;
 
-        expect(userStatsResult).toHaveSize(5);
-        const expectedOrder = ['P-1', 'U-2', 'U-1', 'U-3', 'P-2'];
-        const actualOrder = userStatsResult.map((u) => u.userId);
-        expect(actualOrder).toEqual(
-          expectedOrder,
-          'Users should be sorted by last translation date desc, ' +
-            'or creation date desc if translation date is not available'
-        );
-      });
+          expect(userStatsResult).toHaveSize(5);
+          const expectedOrder = ['P-1', 'U-2', 'U-1', 'U-3', 'P-2'];
+          const actualOrder = userStatsResult.map((u) => u.userId);
+          expect(actualOrder).toEqual(
+            expectedOrder,
+            'Users should be sorted by last translation date desc, ' +
+              'or creation date desc if translation date is not available'
+          );
+        }
+      );
 
       it('should not include users in displayedUserStatistics if they are absent from the users list', async () => {
         // Arrange: Create a user translation statistic for a user that is not in the users list

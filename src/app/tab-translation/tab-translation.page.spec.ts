@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 
 import { TabTranslationPage } from './tab-translation.page';
 import { LocalStorageService } from '../services/local-storage.service';
@@ -44,9 +44,15 @@ describe('TabTranslationPage', () => {
   let textSpeechServiceSpy: jasmine.SpyObj<TextSpeechService>;
 
   beforeEach(async () => {
+    let showBackButtonSub = new BehaviorSubject<boolean>(false);
     utilsServiceSpy = jasmine.createSpyObj('UtilsService', [
       'showOrHideIonTabBar',
-    ]);
+      'isPortrait',
+    ],
+  {
+    showBackButtonSub: showBackButtonSub,
+    showBackButton$: showBackButtonSub.asObservable(),
+  });
     firestoreUtilsServiceSpy = jasmine.createSpyObj(
       'FirebaseFirestoreUtilsService',
       ['isContingentExceeded', 'requestStatisticsRefresh']
@@ -272,26 +278,27 @@ describe('TabTranslationPage', () => {
         (console.error as jasmine.Spy).calls.reset();
       });
 
-      const TEST_NAME =
+      it(
         'should not log error but call simulateTranslationOnContingentExceeded ' +
-        'if secureTranslateCloudFunction throws an error which includes contingent';
-      it(TEST_NAME, async () => {
-        const consoleErrorSpy = spyOn(console, 'error');
-        googleTranslateServiceSpy.secureTranslateCloudFunction.and.throwError(
-          new Error('Translation contingent exceeded.')
-        );
-        spyOn<any>(component, 'simulateTranslationOnContingentExceeded');
-        spyOn(component, 'toggleCard');
+          'if secureTranslateCloudFunction throws an error which includes contingent',
+        async () => {
+          const consoleErrorSpy = spyOn(console, 'error');
+          googleTranslateServiceSpy.secureTranslateCloudFunction.and.throwError(
+            new Error('Translation contingent exceeded.')
+          );
+          spyOn<any>(component, 'simulateTranslationOnContingentExceeded');
+          spyOn(component, 'toggleCard');
 
-        await component.translateTextOrSimulate();
+          await component.translateTextOrSimulate();
 
-        expect(consoleErrorSpy).not.toHaveBeenCalled();
-        expect(
-          (component as any).simulateTranslationOnContingentExceeded
-        ).toHaveBeenCalled();
-        expect((component as any).toggleCard).toHaveBeenCalled();
-        (console.error as jasmine.Spy).calls.reset();
-      });
+          expect(consoleErrorSpy).not.toHaveBeenCalled();
+          expect(
+            (component as any).simulateTranslationOnContingentExceeded
+          ).toHaveBeenCalled();
+          expect((component as any).toggleCard).toHaveBeenCalled();
+          (console.error as jasmine.Spy).calls.reset();
+        }
+      );
 
       it('should call secureTranslateCloudFunction if input and languages are set and simulation is off', async () => {
         await component.translateTextOrSimulate();
@@ -327,24 +334,26 @@ describe('TabTranslationPage', () => {
         expect((component as any).simulateTranslateText).toHaveBeenCalled();
       });
 
-      const TEST_NAME_2 =
-        'should call simulateTranslationOnContingentExceeded if input & languages are set and contingent is exceeded';
-      it(TEST_NAME_2, async () => {
-        firestoreUtilsServiceSpy.isContingentExceeded.and.returnValue(
-          Promise.resolve(true)
-        );
-        spyOn<any>(component, 'simulateTranslationOnContingentExceeded');
-        spyOn(component, 'toggleCard');
+      it(
+        'should call simulateTranslationOnContingentExceeded if input & languages are set ' +
+          'and contingent is exceeded',
+        async () => {
+          firestoreUtilsServiceSpy.isContingentExceeded.and.returnValue(
+            Promise.resolve(true)
+          );
+          spyOn<any>(component, 'simulateTranslationOnContingentExceeded');
+          spyOn(component, 'toggleCard');
 
-        await component.translateTextOrSimulate();
+          await component.translateTextOrSimulate();
 
-        expect(
-          googleTranslateServiceSpy.secureTranslateCloudFunction
-        ).not.toHaveBeenCalled();
-        expect(
-          (component as any).simulateTranslationOnContingentExceeded
-        ).toHaveBeenCalled();
-      });
+          expect(
+            googleTranslateServiceSpy.secureTranslateCloudFunction
+          ).not.toHaveBeenCalled();
+          expect(
+            (component as any).simulateTranslationOnContingentExceeded
+          ).toHaveBeenCalled();
+        }
+      );
 
       it('should call simulateTranslationOnContingentExceeded if returned translations are empty', async () => {
         googleTranslateServiceSpy.secureTranslateCloudFunction.and.returnValue(
@@ -639,40 +648,41 @@ describe('TabTranslationPage', () => {
     });
 
     describe('ngOnInit', () => {
-      const TEST_NAME =
+      it(
         'should call showOrHideIonTabBar, setupEventListeners, setupSubscriptions, ' +
-        'updateIsContingentExceeded, initFormControls, and getTranslationPlaceholder';
-      it(TEST_NAME, async () => {
-        const showOrHideIonTabBarSpy = utilsServiceSpy.showOrHideIonTabBar;
-        const setupEventListenersSpy = spyOn<any>(
-          component,
-          'setupEventListeners'
-        );
-        const setupSubscriptionsSpy = spyOn<any>(
-          component,
-          'setupSubscriptions'
-        );
-        const updateIsContingentExceededSpy = spyOn<any>(
-          component,
-          'updateIsContingentExceeded'
-        ).and.returnValue(Promise.resolve());
-        const initFormControlsSpy = spyOn<any>(component, 'initFormControls');
-        const getTranslationPlaceholderSpy = spyOn(
-          component,
-          'getTranslationPlaceholder'
-        );
+          'updateIsContingentExceeded, initFormControls, and getTranslationPlaceholder',
+        async () => {
+          const showOrHideIonTabBarSpy = utilsServiceSpy.showOrHideIonTabBar;
+          const setupEventListenersSpy = spyOn<any>(
+            component,
+            'setupEventListeners'
+          );
+          const setupSubscriptionsSpy = spyOn<any>(
+            component,
+            'setupSubscriptions'
+          );
+          const updateIsContingentExceededSpy = spyOn<any>(
+            component,
+            'updateIsContingentExceeded'
+          ).and.returnValue(Promise.resolve());
+          const initFormControlsSpy = spyOn<any>(component, 'initFormControls');
+          const getTranslationPlaceholderSpy = spyOn(
+            component,
+            'getTranslationPlaceholder'
+          );
 
-        component.ngOnInit();
-        await fixture.whenStable();
+          component.ngOnInit();
+          await fixture.whenStable();
 
-        expect(showOrHideIonTabBarSpy).toHaveBeenCalled();
-        expect(setupEventListenersSpy).toHaveBeenCalled();
-        expect(setupSubscriptionsSpy).toHaveBeenCalled();
-        expect(updateIsContingentExceededSpy).toHaveBeenCalled();
-        expect(initFormControlsSpy).toHaveBeenCalled();
-        expect(getTranslationPlaceholderSpy).toHaveBeenCalled();
-      });
-      });
+          expect(showOrHideIonTabBarSpy).toHaveBeenCalled();
+          expect(setupEventListenersSpy).toHaveBeenCalled();
+          expect(setupSubscriptionsSpy).toHaveBeenCalled();
+          expect(updateIsContingentExceededSpy).toHaveBeenCalled();
+          expect(initFormControlsSpy).toHaveBeenCalled();
+          expect(getTranslationPlaceholderSpy).toHaveBeenCalled();
+        }
+      );
+    });
 
     describe('setupEventListeners', () => {
       it('should add resize event listeners', () => {
@@ -1008,52 +1018,56 @@ describe('TabTranslationPage', () => {
         expect(languagesCard).withContext('Languages card').toBeFalsy();
       });
 
-      const TEST_NAME =
-        'should show only no-languages section and hide other sections if no languages are selected and not loading';
-      it(TEST_NAME, () => {
-        component.selectedLanguages = [];
-        component.isLoading = false;
-        fixture.detectChanges();
+      it(
+        'should show only no-languages section and hide other sections ' +
+          'if no languages are selected and not loading',
+        () => {
+          component.selectedLanguages = [];
+          component.isLoading = false;
+          fixture.detectChanges();
 
-        const noLanguagesSection = fixture.nativeElement.querySelector(
-          '.no-languages-selected'
-        );
-        const translationInputCard = fixture.nativeElement.querySelector(
-          '.translation-input-card'
-        );
-        const languagesCard =
-          fixture.nativeElement.querySelector('.languages-card');
-        expect(noLanguagesSection)
-          .withContext('No-languages section')
-          .toBeTruthy();
-        expect(translationInputCard)
-          .withContext('Translation input card')
-          .toBeFalsy();
-        expect(languagesCard).withContext('Languages card').toBeFalsy();
-      });
+          const noLanguagesSection = fixture.nativeElement.querySelector(
+            '.no-languages-selected'
+          );
+          const translationInputCard = fixture.nativeElement.querySelector(
+            '.translation-input-card'
+          );
+          const languagesCard =
+            fixture.nativeElement.querySelector('.languages-card');
+          expect(noLanguagesSection)
+            .withContext('No-languages section')
+            .toBeTruthy();
+          expect(translationInputCard)
+            .withContext('Translation input card')
+            .toBeFalsy();
+          expect(languagesCard).withContext('Languages card').toBeFalsy();
+        }
+      );
 
-      const TEST_NAME_2 =
-        'should show translation input card and languages card and hide no-languages section if languages are selected';
-      it(TEST_NAME_2, () => {
-        component.selectedLanguages = ['en', 'fr'];
-        fixture.detectChanges();
+      it(
+        'should show translation input card and languages card and hide no-languages section ' +
+          'if languages are selected',
+        () => {
+          component.selectedLanguages = ['en', 'fr'];
+          fixture.detectChanges();
 
-        const translationInputCard = fixture.nativeElement.querySelector(
-          '.translation-input-card'
-        );
-        const languagesCard =
-          fixture.nativeElement.querySelector('.languages-card');
-        const noLanguagesSection = fixture.nativeElement.querySelector(
-          '.no-languages-selected'
-        );
-        expect(translationInputCard)
-          .withContext('Translation input card')
-          .toBeTruthy();
-        expect(languagesCard).withContext('Languages card').toBeTruthy();
-        expect(noLanguagesSection)
-          .withContext('No-languages section')
-          .toBeFalsy();
-      });
+          const translationInputCard = fixture.nativeElement.querySelector(
+            '.translation-input-card'
+          );
+          const languagesCard =
+            fixture.nativeElement.querySelector('.languages-card');
+          const noLanguagesSection = fixture.nativeElement.querySelector(
+            '.no-languages-selected'
+          );
+          expect(translationInputCard)
+            .withContext('Translation input card')
+            .toBeTruthy();
+          expect(languagesCard).withContext('Languages card').toBeTruthy();
+          expect(noLanguagesSection)
+            .withContext('No-languages section')
+            .toBeFalsy();
+        }
+      );
     });
 
     describe('main feature flow', () => {

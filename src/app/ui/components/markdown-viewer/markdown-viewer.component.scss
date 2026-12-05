@@ -1,22 +1,6 @@
-ion-header {
-  ion-toolbar {
-    --background: var(--ion-color-primary) !important;
-    --color: #fff !important;
-
-    ion-title,
-    ion-button,
-    ion-icon {
-      color: #fff !important;
-    }
-
-    // scroll-to-top button
-    ion-buttons[slot="start"] {
-      ion-button {
-        ion-icon {
-          font-size: 20px;
-        }
-      }
-    }
+ion-toolbar {
+  ion-icon {
+    font-size: 1.5rem;
   }
 }
 
@@ -24,7 +8,7 @@ ion-header {
   ::ng-deep {
     // stylelint-disable-next-line selector-type-no-unknown
     markdown {
-      line-height: 1.5 !important;
+      line-height: 1.5;
       display: block;
 
       // Main title (h1) - blue color

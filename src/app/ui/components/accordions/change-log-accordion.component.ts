@@ -5,9 +5,11 @@ import {
   IonItem,
   IonLabel,
   IonIcon,
-  IonButton
+  IonButton,
 } from '@ionic/angular/standalone';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-change-log-accordion',
@@ -20,7 +22,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
     IonIcon,
     IonButton,
     TranslateModule,
-    CommonModule
+    CommonModule,
   ],
 })
 export class ChangeLogAccordionComponent {
@@ -35,5 +37,12 @@ export class ChangeLogAccordionComponent {
    */
   openChangelog() {
     this.ionChange.emit();
+  }
+
+  /**
+   * Gets the name of the app.
+   */
+  get appName(): string {
+    return environment.app.name;
   }
 }

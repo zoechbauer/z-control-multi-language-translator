@@ -26,4 +26,13 @@ describe('FeedbackAccordionComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should return the correct mailto link', () => {
+    const expectedMailtoLink = `mailto:zcontrol.app.qr@gmail.com?subject=${component.appName}%20Feedback`;
+    expect(component.mailtoLink).toBe(expectedMailtoLink);
+  });
+
+  it('should have the correct app name', () => {
+    expect(component.appName).toBe('z-control Translator');
+  });
 });

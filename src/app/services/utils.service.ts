@@ -3,7 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { ModalController } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 
 import { AllMonthsOption, DisplayMode, Tab } from '../shared/enums';
 import { MarkdownViewerComponent } from '../ui/components/markdown-viewer/markdown-viewer.component';
@@ -28,7 +28,27 @@ export class UtilsService {
    * Observable for logo click events.
    */
   logoClicked$ = this.logoClickedSub.asObservable();
+  /**
+   * Emits when the back button is clicked (used for navigation triggers).
+   */
+  backButtonClickedSub = new Subject<boolean>();
+  /**
+   * Observable for back button click events.
+   */
+  backButtonClicked$ = this.backButtonClickedSub.asObservable();
+  /**
+   * Emits when the show back button state changes (used for UI triggers).
+   */
+  showBackButtonSub = new BehaviorSubject<boolean>(false);
+  /**
+   * Observable for show back button events.
+   */
+  showBackButton$ = this.showBackButtonSub.asObservable();
+
   private currentModal: HTMLIonModalElement | null = null;
+  private keyboardVisible = false;
+  private deviceViewportHeight = 0;
+  private lastKnownPortrait: boolean | null = null;
 
   /**
    * Sets the landscape classes for the given modal element.
@@ -50,14 +70,66 @@ export class UtilsService {
   }
 
   /**
-   * Returns true if the device is in portrait orientation.
+   * Determines if the device is in portrait orientation.
+   * @returns True if the device is in portrait orientation, false otherwise.
    */
   get isPortrait(): boolean {
-    return globalThis.matchMedia('(orientation: portrait)').matches;
+    if (this.isKeyboardOpen && this.lastKnownPortrait !== null) {
+      return this.lastKnownPortrait;
+    }
+
+    const isPortrait = this.getStablePortrait();
+    this.lastKnownPortrait = isPortrait;
+    return isPortrait;
   }
 
   /**
-   * Returns true if the device is a small screen (mobile, portrait).
+   * Determines if the keyboard is currently visible.
+   * @returns True if the keyboard is visible, false otherwise.
+   */
+  get isKeyboardVisible(): boolean {
+    return this.isKeyboardOpen;
+  }
+
+  /**
+   * Determines the stable portrait orientation based on screen and orientation data.
+   * @returns True if the device is in portrait orientation, false otherwise.
+   */
+  private getStablePortrait(): boolean {
+    if (!Capacitor.isNativePlatform()) {
+      return window.matchMedia('(orientation: portrait)').matches;
+    }
+
+    const orientationAngle = globalThis.screen?.orientation?.angle;
+    if (typeof orientationAngle === 'number') {
+      return orientationAngle === 0 || orientationAngle === 180;
+    }
+
+    const screenWidth = globalThis.screen?.width;
+    const screenHeight = globalThis.screen?.height;
+    if (screenWidth && screenHeight) {
+      return screenHeight >= screenWidth;
+    }
+
+    return window.matchMedia('(orientation: portrait)').matches;
+  }
+
+  /**
+   * Determines if the keyboard is currently open.
+   * @returns True if the keyboard is open, false otherwise.
+   */
+  private get isKeyboardOpen(): boolean {
+    const layoutHeight = window.innerHeight;
+    const visualHeight = window.visualViewport?.height;
+    const keyboardShrunkViewport =
+      visualHeight !== undefined && layoutHeight - visualHeight > 150;
+
+    return this.keyboardVisible || keyboardShrunkViewport;
+  }
+
+  /**
+   * Determines if the device has a small screen.
+   * @returns True if the device has a small screen and is in portrait orientation, false otherwise.
    */
   get isSmallScreen(): boolean {
     const isMobileWidth = window.innerWidth <= 768;
@@ -65,12 +137,34 @@ export class UtilsService {
   }
 
   /**
-   * Returns true if the device is a small device (short height, short width).
+   * Determines if the device is a small device based on viewport height and keyboard visibility.
+   * @returns True if the device has a small height and is in portrait orientation,
+   *          and the keyboard is not visible, false otherwise.
    */
   get isSmallDevice(): boolean {
-    const isMobileHeight = window.innerHeight <= 640;
-    const isMobileWidth = window.innerWidth <= 768;
-    return isMobileHeight && isMobileWidth;
+    const layoutHeight = window.innerHeight;
+    const keyboardOpen = this.isKeyboardOpen;
+
+    if (keyboardOpen) {
+      if (this.deviceViewportHeight === 0) {
+        this.deviceViewportHeight = this.getStableViewportHeight(layoutHeight);
+      }
+    } else {
+      this.deviceViewportHeight = this.getStableViewportHeight(layoutHeight);
+    }
+
+    return this.deviceViewportHeight <= 640 && this.isPortrait;
+  }
+
+  private getStableViewportHeight(layoutHeight: number): number {
+    if (Capacitor.isNativePlatform()) {
+      const screenHeight = globalThis.screen?.height;
+      if (screenHeight && screenHeight > 0) {
+        return screenHeight;
+      }
+    }
+
+    return layoutHeight;
   }
 
   /**
@@ -360,8 +454,6 @@ export class UtilsService {
    * @returns {string} The current month
    */
   getCurrentMonth(): string {
-    return this.formatDateTimeFirestoreSearchString(
-      new Date()
-    );
+    return this.formatDateTimeFirestoreSearchString(new Date());
   }
 }

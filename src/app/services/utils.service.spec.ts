@@ -12,6 +12,7 @@ import { UserDetailComponent } from '../ui/components/user-detail/user-detail.co
 import { DisplayedUserStatistics } from '../shared/firebase-firestore.interfaces';
 import { createTranslateServiceMock } from '../testing/translate-service.mock';
 import { TranslateService } from '@ngx-translate/core';
+import { WindowMockUtil } from '../testing/window-mock.util';
 
 describe('UtilsService', () => {
   let service: UtilsService;
@@ -19,6 +20,10 @@ describe('UtilsService', () => {
   let routerSpy: jasmine.SpyObj<Router>;
 
   const originalShowTabsBar = environment.app.showTabsBar;
+  const originalVisualViewportDescriptor = Object.getOwnPropertyDescriptor(
+    window,
+    'visualViewport'
+  );
 
   beforeEach(() => {
     modalControllerSpy = jasmine.createSpyObj('ModalController', ['create']);
@@ -42,6 +47,17 @@ describe('UtilsService', () => {
   afterEach(() => {
     environment.app.showTabsBar = originalShowTabsBar;
     document.querySelectorAll('ion-tab-bar').forEach((el) => el.remove());
+    service['keyboardVisible'] = false;
+    WindowMockUtil.restore();
+    if (originalVisualViewportDescriptor) {
+      Object.defineProperty(
+        window,
+        'visualViewport',
+        originalVisualViewportDescriptor
+      );
+    } else {
+      Reflect.deleteProperty(window, 'visualViewport');
+    }
   });
 
   const createModalMock = (component: unknown): HTMLIonModalElement => {
@@ -76,98 +92,380 @@ describe('UtilsService', () => {
   });
 
   describe('Platform/device detection', () => {
-    it('should return true for isDesktop when native platform is false', () => {
-      spyOn(Capacitor, 'isNativePlatform').and.returnValue(false);
-      expect(service.isDesktop).toBeTrue();
-      expect(service.isNative).toBeFalse();
-    });
+    describe('isPortrait getter', () => {
+      let originalScreenDescriptor: PropertyDescriptor | undefined;
 
-    it('should return true for isNative when native platform is true', () => {
-      spyOn(Capacitor, 'isNativePlatform').and.returnValue(true);
-      expect(service.isDesktop).toBeFalse();
-      expect(service.isNative).toBeTrue();
-    });
+      beforeEach(() => {
+        originalScreenDescriptor = Object.getOwnPropertyDescriptor(
+          window,
+          'screen'
+        );
+      });
 
-    it('should return true for isSmallScreen on portrait and small width', () => {
-      spyOnProperty(globalThis, 'innerWidth', 'get').and.returnValue(700);
-      spyOnProperty(service, 'isPortrait', 'get').and.returnValue(true);
-      expect(service.isSmallScreen).toBeTrue();
-    });
+      afterEach(() => {
+        if (originalScreenDescriptor) {
+          Object.defineProperty(window, 'screen', originalScreenDescriptor);
+        }
+      });
 
-    it('should return false for isSmallDevice on landscape and large width', () => {
-      spyOnProperty(globalThis, 'innerHeight', 'get').and.returnValue(600);
-      spyOnProperty(globalThis, 'innerWidth', 'get').and.returnValue(800);
-      spyOnProperty(service, 'isPortrait', 'get').and.returnValue(false);
-      expect(service.isSmallDevice).toBeFalse();
-    });
+      it('should detect portrait orientation', () => {
+        const mockMatchMedia = WindowMockUtil.setupMatchMediaSpy(true);
 
-    it('should return false for isSmallDevice on portrait and large height', () => {
-      spyOnProperty(globalThis, 'innerHeight', 'get').and.returnValue(800);
-      spyOnProperty(globalThis, 'innerWidth', 'get').and.returnValue(700);
-      spyOnProperty(service, 'isPortrait', 'get').and.returnValue(true);
-      expect(service.isSmallDevice).toBeFalse();
-    });
+        const isPortrait = service.isPortrait;
 
-    it('should return true for isSmallDevice on portrait', () => {
-      spyOnProperty(globalThis, 'innerHeight', 'get').and.returnValue(640);
-      spyOnProperty(globalThis, 'innerWidth', 'get').and.returnValue(768);
-      spyOnProperty(service, 'isPortrait', 'get').and.returnValue(true);
-      expect(service.isSmallDevice).toBeTrue();
-    });
+        expect(mockMatchMedia).toHaveBeenCalledWith('(orientation: portrait)');
+        expect(isPortrait).toBe(true);
+      });
 
-    it('should return isPortrait=true when orientation is portrait', () => {
-      spyOn(globalThis, 'matchMedia').and.returnValue({
-        matches: true,
-      } as MediaQueryList);
+      it('should detect landscape orientation', () => {
+        const mockMatchMedia = WindowMockUtil.setupMatchMediaSpy(false);
 
-      expect(service.isPortrait).toBeTrue();
-      expect(globalThis.matchMedia).toHaveBeenCalledWith(
-        '(orientation: portrait)'
+        const isPortrait = service.isPortrait;
+
+        expect(mockMatchMedia).toHaveBeenCalledWith('(orientation: portrait)');
+        expect(isPortrait).toBe(false);
+      });
+
+      it('should keep the last portrait result while the keyboard is open', () => {
+        WindowMockUtil.mockInnerHeight(800);
+        Object.defineProperty(window, 'visualViewport', {
+          configurable: true,
+          value: { height: 800 },
+        });
+        WindowMockUtil.setupMatchMediaSpy(true);
+        expect(service.isPortrait).toBe(true);
+
+        WindowMockUtil.setupMatchMediaSpy(false);
+        service['keyboardVisible'] = true;
+
+        expect(service.isPortrait).toBe(true);
+      });
+
+      it('should update portrait result after the keyboard closes', () => {
+        WindowMockUtil.mockInnerHeight(800);
+        Object.defineProperty(window, 'visualViewport', {
+          configurable: true,
+          value: { height: 800 },
+        });
+        WindowMockUtil.setupMatchMediaSpy(true);
+        expect(service.isPortrait).toBe(true);
+
+        service['keyboardVisible'] = true;
+        WindowMockUtil.setupMatchMediaSpy(false);
+        expect(service.isPortrait).toBe(true);
+
+        service['keyboardVisible'] = false;
+        expect(service.isPortrait).toBe(false);
+      });
+
+      it('should keep native portrait orientation stable when keyboard shrinks the viewport', () => {
+        spyOn(Capacitor, 'isNativePlatform').and.returnValue(true);
+        Object.defineProperty(window, 'screen', {
+          configurable: true,
+          value: {
+            width: 720,
+            height: 616,
+            orientation: { angle: 0 },
+          },
+        });
+        WindowMockUtil.setupMatchMediaSpy(false);
+
+        expect(service.isPortrait).toBe(true);
+
+        service['keyboardVisible'] = true;
+        WindowMockUtil.mockInnerHeight(307);
+        Object.defineProperty(window, 'visualViewport', {
+          configurable: true,
+          value: { height: 307 },
+        });
+
+        expect(service.isPortrait).toBe(true);
+      });
+
+      it('should keep native portrait orientation stable with globalThis.screen values', () => {
+        spyOn(Capacitor, 'isNativePlatform').and.returnValue(true);
+        Object.defineProperty(globalThis, 'screen', {
+          configurable: true,
+          value: {
+            width: 720,
+            height: 816,
+            orientation: { angle: undefined },
+          },
+        });
+        WindowMockUtil.setupMatchMediaSpy(false);
+
+        expect(service.isPortrait).toBe(true);
+
+        service['keyboardVisible'] = true;
+        WindowMockUtil.mockInnerHeight(307);
+        Object.defineProperty(window, 'visualViewport', {
+          configurable: true,
+          value: { height: 307 },
+        });
+
+        expect(service.isPortrait).toBe(true);
+      });
+
+      it(
+        'should use matchMedia as fallback to determine portrait orientation on native ' +
+          'if screen orientation is unavailable',
+        () => {
+          spyOn(Capacitor, 'isNativePlatform').and.returnValue(true);
+          Object.defineProperty(globalThis, 'screen', {
+            configurable: true,
+            value: {
+              width: undefined,
+              height: undefined,
+              orientation: { angle: undefined },
+            },
+          });
+          const mockMatchMedia = WindowMockUtil.setupMatchMediaSpy(true);
+
+          expect(service.isPortrait).toBe(true);
+          expect(mockMatchMedia).toHaveBeenCalledWith(
+            '(orientation: portrait)'
+          );
+        }
       );
     });
 
-    it('should return isPortrait=false when orientation is landscape', () => {
-      spyOn(globalThis, 'matchMedia').and.returnValue({
-        matches: false,
-      } as MediaQueryList);
+    describe('isDarkMode getter', () => {
+      it('should detect dark mode', () => {
+        const mockMatchMedia = WindowMockUtil.setupMatchMediaSpy(true);
 
-      expect(service.isPortrait).toBeFalse();
-      expect(globalThis.matchMedia).toHaveBeenCalledWith(
-        '(orientation: portrait)'
-      );
+        const isDarkMode = service.isDarkMode;
+
+        expect(mockMatchMedia).toHaveBeenCalledWith(
+          '(prefers-color-scheme: dark)'
+        );
+        expect(isDarkMode).toBe(true);
+      });
+
+      it('should detect light mode', () => {
+        const mockMatchMedia = WindowMockUtil.setupMatchMediaSpy(false);
+
+        const isDarkMode = service.isDarkMode;
+
+        expect(mockMatchMedia).toHaveBeenCalledWith(
+          '(prefers-color-scheme: dark)'
+        );
+        expect(isDarkMode).toBe(false);
+      });
     });
 
-    it('should return true when system prefers dark mode', () => {
-      spyOn(globalThis, 'matchMedia').and.returnValue({
-        matches: true,
-      } as MediaQueryList);
+    describe('isSmallScreen getter', () => {
+      it('should detect small screen', () => {
+        // Arrange
+        spyOnProperty(service, 'isPortrait').and.returnValue(true);
+        WindowMockUtil.mockInnerWidth(768);
+        // Act
+        const isSmallScreen = service.isSmallScreen;
+        // Assert
+        expect(isSmallScreen).toBe(true);
+        expect(service.isPortrait).toBe(true);
+      });
 
-      expect(service.isDarkMode).toBeTrue();
-      expect(globalThis.matchMedia).toHaveBeenCalledWith(
-        '(prefers-color-scheme: dark)'
-      );
+      it('should detect large screen', () => {
+        // Arrange
+        spyOnProperty(service, 'isPortrait').and.returnValue(true);
+        WindowMockUtil.mockInnerWidth(1024);
+        // Act
+        const isSmallScreen = service.isSmallScreen;
+        // Assert
+        expect(isSmallScreen).toBe(false);
+        expect(service.isPortrait).toBe(true);
+      });
     });
 
-    it('should return false when system does not prefer dark mode', () => {
-      spyOn(globalThis, 'matchMedia').and.returnValue({
-        matches: false,
-      } as MediaQueryList);
+    describe('isSmallDevice getter', () => {
+      let originalVisualViewportDescriptor: PropertyDescriptor | undefined;
+      let originalScreenDescriptor: PropertyDescriptor | undefined;
 
-      expect(service.isDarkMode).toBeFalse();
-      expect(globalThis.matchMedia).toHaveBeenCalledWith(
-        '(prefers-color-scheme: dark)'
-      );
+      beforeEach(() => {
+        originalVisualViewportDescriptor = Object.getOwnPropertyDescriptor(
+          window,
+          'visualViewport'
+        );
+        originalScreenDescriptor = Object.getOwnPropertyDescriptor(
+          window,
+          'screen'
+        );
+      });
+
+      afterEach(() => {
+        if (originalVisualViewportDescriptor) {
+          Object.defineProperty(
+            window,
+            'visualViewport',
+            originalVisualViewportDescriptor
+          );
+        } else {
+          Reflect.deleteProperty(window, 'visualViewport');
+        }
+        if (originalScreenDescriptor) {
+          Object.defineProperty(window, 'screen', originalScreenDescriptor);
+        }
+      });
+
+      it('should detect small device', () => {
+        // Arrange
+        spyOnProperty(service, 'isPortrait').and.returnValue(true);
+        WindowMockUtil.mockInnerHeight(640);
+        Object.defineProperty(window, 'visualViewport', {
+          configurable: true,
+          value: { height: 640 },
+        });
+        // Act
+        const isSmallDevice = service.isSmallDevice;
+        // Assert
+        expect(isSmallDevice).withContext('isSmallDevice').toBe(true);
+        expect(service.isPortrait).withContext('isPortrait').toBe(true);
+      });
+
+      it('should detect large device', () => {
+        // Arrange
+        spyOnProperty(service, 'isPortrait').and.returnValue(true);
+        WindowMockUtil.mockInnerHeight(650);
+        Object.defineProperty(window, 'visualViewport', {
+          configurable: true,
+          value: { height: 650 },
+        });
+        // Act
+        const isSmallDevice = service.isSmallDevice;
+        // Assert
+        expect(isSmallDevice).withContext('isSmallDevice').toBe(false);
+        expect(service.isPortrait).withContext('isPortrait').toBe(true);
+      });
+
+      it('should keep the device-size result when the keyboard shrinks the visual viewport', () => {
+        // Arrange
+        spyOnProperty(service, 'isPortrait').and.returnValue(true);
+        WindowMockUtil.mockInnerHeight(853);
+        Object.defineProperty(window, 'visualViewport', {
+          configurable: true,
+          value: { height: 853 },
+        });
+
+        expect(service.isSmallDevice)
+          .withContext('isSmallDevice with height 853')
+          .toBe(false);
+
+        // Act: the keyboard reduces only the visual viewport
+        Object.defineProperty(window, 'visualViewport', {
+          configurable: true,
+          value: { height: 482 },
+        });
+
+        // Assert
+        expect(service.isSmallDevice)
+          .withContext('isSmallDevice with visual viewport reduced')
+          .toBe(false);
+      });
+
+      it('should cache a small device result while the keyboard is open', () => {
+        // Arrange
+        spyOnProperty(service, 'isPortrait').and.returnValue(true);
+        WindowMockUtil.mockInnerHeight(640);
+        Object.defineProperty(window, 'visualViewport', {
+          configurable: true,
+          value: { height: 640 },
+        });
+
+        expect(service.isSmallDevice)
+          .withContext('isSmallDevice with height 640')
+          .toBe(true);
+
+        // Act: the keyboard reduces only the visual viewport
+        Object.defineProperty(window, 'visualViewport', {
+          configurable: true,
+          value: { height: 482 },
+        });
+
+        // Assert
+        expect(service.isSmallDevice)
+          .withContext('isSmallDevice with visual viewport reduced')
+          .toBe(true);
+      });
+
+      it('should initialize device viewport height correctly if it is not already set and keyboard is opened', () => {
+        // Arrange
+        service['deviceViewportHeight'] = 0;
+        service['keyboardVisible'] = true;
+
+        WindowMockUtil.mockInnerHeight(700);
+        Object.defineProperty(window, 'visualViewport', {
+          configurable: true,
+          value: { height: 700 },
+        });
+
+        // Act
+        const isSmallDevice = service.isSmallDevice;
+
+        // Assert
+        expect(isSmallDevice)
+          .withContext('isSmallDevice with height 700')
+          .toBe(false);
+      });
+
+      it('should keep native small-device classification when keyboard shrinks the viewport', () => {
+        spyOn(Capacitor, 'isNativePlatform').and.returnValue(true);
+        spyOnProperty(service, 'isPortrait').and.returnValue(true);
+        Object.defineProperty(window, 'screen', {
+          configurable: true,
+          value: {
+            width: 720,
+            height: 616,
+            orientation: { angle: 0 },
+          },
+        });
+        WindowMockUtil.mockInnerHeight(616);
+        Object.defineProperty(window, 'visualViewport', {
+          configurable: true,
+          value: { height: 616 },
+        });
+
+        expect(service.isSmallDevice).toBe(true);
+
+        service['keyboardVisible'] = true;
+        WindowMockUtil.mockInnerHeight(307);
+        Object.defineProperty(window, 'visualViewport', {
+          configurable: true,
+          value: { height: 307 },
+        });
+
+        expect(service.isSmallDevice).toBe(true);
+      });
     });
 
-    it('should throw when matchMedia is unavailable for isDarkMode', () => {
-      spyOn(globalThis, 'matchMedia').and.returnValue(
-        undefined as unknown as MediaQueryList
-      );
+    describe('isKeyboardVisible getter', () => {
+      it('should return true when keyboard is visible', () => {
+        service['keyboardVisible'] = true;
+        expect(service.isKeyboardVisible).toBe(true);
+      });
+      
+      it('should return false when keyboard is not visible', () => {
+        WindowMockUtil.mockInnerHeight(800);
+        Object.defineProperty(window, 'visualViewport', {
+          configurable: true,
+          value: { height: 800 },
+        });
+        service['keyboardVisible'] = false;
+        expect(service.isKeyboardVisible).toBe(false);
+      });
+    });
 
-      expect(() => service.isDarkMode).toThrow();
-      expect(globalThis.matchMedia).toHaveBeenCalledWith(
-        '(prefers-color-scheme: dark)'
-      );
+    describe('isNative & isDesktop getters', () => {
+      it('should detect native platform', () => {
+        spyOn(Capacitor, 'isNativePlatform').and.returnValue(true);
+        expect(service.isNative).toBe(true);
+        expect(service.isDesktop).toBe(false);
+      });
+
+      it('should detect desktop platform', () => {
+        spyOn(Capacitor, 'isNativePlatform').and.returnValue(false);
+        expect(service.isDesktop).toBe(true);
+        expect(service.isNative).toBe(false);
+      });
     });
   });
 

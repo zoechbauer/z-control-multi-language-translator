@@ -374,7 +374,7 @@ export class TabTranslationPage implements OnInit, OnDestroy {
     this.subscriptions.push(
       this.localStorage.selectedLanguage$.subscribe((lang) => {
         this.translate.use(lang);
-        this.translate.setDefaultLang(lang);
+        this.translate.setFallbackLang(lang);
         this.baseLang = lang;
       }),
       this.localStorage.selectedLanguageName$.subscribe((name) => {

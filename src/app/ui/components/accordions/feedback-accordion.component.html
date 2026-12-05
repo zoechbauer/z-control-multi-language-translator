@@ -4,7 +4,30 @@
   </ion-item>
   <div class="ion-padding ion-text-center" slot="content" title="">
     <app-logo [type]="LogoType.Copyright"></app-logo>
-    <app-footer></app-footer>
+    <div>
+      <p>
+        {{ "SETTINGS.FEEDBACK.Z-CONTROL-DESCRIPTION" | translate }}<br />{{
+          "SETTINGS.FEEDBACK.ALWAYS_FREE" | translate
+        }}
+      </p>
+      <div style="font-size: 0.75em">
+        <ion-icon name="person-outline"></ion-icon>
+        <span>Hans Zöchbauer</span>
+      </div>
+      <div style="font-size: 0.75em">
+        <ion-icon name="location-outline"></ion-icon>
+        <span>{{ "SETTINGS.FEEDBACK.COUNTRY" | translate }}</span>
+      </div>
+
+      <div class="ion-padding-top">
+        <ion-icon name="mail-outline" style="margin-bottom: 0px"></ion-icon>
+        <a
+          href="{{ mailtoLink }}"
+          title="{{ 'SETTINGS.FEEDBACK.TOOLTIP.CONTACT_SUPPORT' | translate }}"
+          >z-control Support</a
+        >
+      </div>
+    </div>
 
     <ng-container *ngIf="lang === 'de'; else englishTemplate">
       <ng-container *ngTemplateOutlet="germanTemplate"></ng-container>
@@ -17,18 +40,18 @@
         <p>Note</p>
         <p>
           If you would like to send us feedback, questions, or suggestions,
-          simply click on the "z-control Support & Feedback" link. Your email
-          program will open automatically, allowing you to contact us directly.
-        </p>
-        <p>More z-control Products</p>
-        <p>
-          Discover more innovative solutions on our
-          <a href="https://z-control-4070.web.app" target="_blank"
-            ><i>z-control</i> website</a
-          >
-          that make your daily life easier.
+          simply click on the "z&#8209;control Support" link. Your email program
+          will open automatically, allowing you to contact us directly.
         </p>
       </div>
+      <p>More z-control Products</p>
+      <p>
+        Discover more innovative solutions on our
+        <a href="https://z-control-4070.web.app" target="_blank"
+          ><i>z&#8209;control</i></a
+        >
+        website that make your daily life easier.
+      </p>
     </ng-template>
 
     <!-- G E R M A N   T E M P L A T E -->
@@ -38,16 +61,19 @@
         <p>Hinweis</p>
         <p>
           Wenn Sie uns Feedback, Fragen oder Vorschläge senden möchten, klicken
-          Sie einfach auf den Link „z-control Support & Feedback“. Ihr
+          Sie einfach auf den Link „z&#8209;control Support“. Ihr
           E-Mail-Programm öffnet sich automatisch, sodass Sie uns direkt
           kontaktieren können.
         </p>
+      </div>
+      <div class="ion-padding-top ion-text-left">
         <p>Weitere z-control Produkte</p>
         <p>
           Entdecken Sie weitere innovative Lösungen auf unserer
           <a href="https://z-control-4070.web.app" target="_blank"
-            ><i>z-control</i> Website</a
-          >, die Ihnen den Alltag erleichtern.
+            ><i>z&#8209;control</i></a
+          >
+          Website, die Ihnen den Alltag erleichtern.
         </p>
       </div>
     </ng-template>

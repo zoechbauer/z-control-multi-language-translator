@@ -1,3 +1,10 @@
 {
-  "typescript.preferences.autoImportFileExcludePatterns": ["@ionic/angular/common", "@ionic/angular/standalone"]
+  "typescript.preferences.autoImportFileExcludePatterns": [
+    "@ionic/angular/common",
+    "@ionic/angular/standalone"
+  ],
+  "sonarlint.connectedMode.project": {
+    "connectionId": "z-control apps",
+    "projectKey": "zoechbauer_z-control-multi-language-translator"
+  }
 }

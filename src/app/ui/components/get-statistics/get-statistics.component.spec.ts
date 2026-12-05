@@ -804,43 +804,54 @@ describe('GetStatisticsComponent', () => {
         expect(initSpy).not.toHaveBeenCalled();
       });
 
-      const TEST_NAME_1 =
-        'should subscribe to firestoreService.programmerDeviceRefresh$ and update isProgrammerDevice if value changes';
-      it(TEST_NAME_1, () => {
-        const refresh$ = new Subject<void>();
-        let isProgrammerDeviceValue = false;
-        Object.defineProperty(firestoreServiceSpy, 'programmerDeviceRefresh$', {
-          get: () => refresh$,
-        });
-        Object.defineProperty(firestoreServiceSpy, 'isProgrammerDevice', {
-          get: () => isProgrammerDeviceValue,
-        });
-        component.isProgrammerDevice = false;
+      it(
+        'should subscribe to firestoreService.programmerDeviceRefresh$ and update isProgrammerDevice' +
+          ' if value changes',
+        () => {
+          const refresh$ = new Subject<void>();
+          let isProgrammerDeviceValue = false;
+          Object.defineProperty(
+            firestoreServiceSpy,
+            'programmerDeviceRefresh$',
+            {
+              get: () => refresh$,
+            }
+          );
+          Object.defineProperty(firestoreServiceSpy, 'isProgrammerDevice', {
+            get: () => isProgrammerDeviceValue,
+          });
+          component.isProgrammerDevice = false;
 
-        (component as any).setupSubscriptions();
+          (component as any).setupSubscriptions();
 
-        // simulate value change
-        isProgrammerDeviceValue = true;
-        refresh$.next();
+          // simulate value change
+          isProgrammerDeviceValue = true;
+          refresh$.next();
 
-        expect(component.isProgrammerDevice).toBeTrue();
-      });
+          expect(component.isProgrammerDevice).toBeTrue();
+        }
+      );
 
-      const TEST_NAME_2 =
+      it(
         'should subscribe to firestoreService.programmerDeviceRefresh$ and ' +
-        'do not update isProgrammerDevice if value does not change';
-      it(TEST_NAME_2, () => {
-        Object.defineProperty(firestoreServiceSpy, 'programmerDeviceRefresh$', {
-          get: () => of(void 0),
-        });
-        component.isProgrammerDevice = true;
-        Object.defineProperty(firestoreServiceSpy, 'isProgrammerDevice', {
-          value: true,
-        });
+          'do not update isProgrammerDevice if value does not change',
+        () => {
+          Object.defineProperty(
+            firestoreServiceSpy,
+            'programmerDeviceRefresh$',
+            {
+              get: () => of(void 0),
+            }
+          );
+          component.isProgrammerDevice = true;
+          Object.defineProperty(firestoreServiceSpy, 'isProgrammerDevice', {
+            value: true,
+          });
 
-        (component as any).setupSubscriptions();
-        expect(component.isProgrammerDevice).toBeTrue();
-      });
+          (component as any).setupSubscriptions();
+          expect(component.isProgrammerDevice).toBeTrue();
+        }
+      );
     });
 
     describe('ngOnInit', () => {
@@ -857,45 +868,47 @@ describe('GetStatisticsComponent', () => {
       });
 
       describe('init', () => {
-        const TEST_NAME =
-          'should clear search term, load current user uid, display mode, isProgrammerDevice and contingent data';
-        it(TEST_NAME, async () => {
-          const isProgrammerDeviceSpy = Object.defineProperty(
-            firestoreServiceSpy,
-            'isProgrammerDevice',
-            {
-              get: () => true,
-            }
-          );
-          const loadFirestoreUidSpy =
-            localStorageServiceSpy.loadFirestoreUid.and.returnValue(
-              Promise.resolve('test-uid')
+        it(
+          'should clear search term, load current user uid, display mode, ' +
+            'isProgrammerDevice and contingent data',
+          async () => {
+            const isProgrammerDeviceSpy = Object.defineProperty(
+              firestoreServiceSpy,
+              'isProgrammerDevice',
+              {
+                get: () => true,
+              }
             );
-          const getStatisticsDisplayModeSpy =
-            localStorageServiceSpy.getStatisticsDisplayMode.and.returnValue(
-              Promise.resolve(DisplayMode.Programmer)
-            );
-          const readContingentDataSpy =
-            firestoreServiceSpy.readContingentData.and.returnValue(
-              Promise.resolve({ StopTranslationForAllUsers: false })
-            );
-          component.isProgrammerDevice = false;
-          component.searchTerm = 'test';
+            const loadFirestoreUidSpy =
+              localStorageServiceSpy.loadFirestoreUid.and.returnValue(
+                Promise.resolve('test-uid')
+              );
+            const getStatisticsDisplayModeSpy =
+              localStorageServiceSpy.getStatisticsDisplayMode.and.returnValue(
+                Promise.resolve(DisplayMode.Programmer)
+              );
+            const readContingentDataSpy =
+              firestoreServiceSpy.readContingentData.and.returnValue(
+                Promise.resolve({ StopTranslationForAllUsers: false })
+              );
+            component.isProgrammerDevice = false;
+            component.searchTerm = 'test';
 
-          await component.init();
+            await component.init();
 
-          expect(component.searchTerm).toBe('');
-          expect(loadFirestoreUidSpy).toHaveBeenCalled();
-          expect(getStatisticsDisplayModeSpy).toHaveBeenCalled();
-          expect(readContingentDataSpy).toHaveBeenCalled();
-          expect(isProgrammerDeviceSpy).toBeDefined();
-          expect(component.currentUserUid).toBe('test-uid');
-          expect(component.displayMode).toBe(DisplayMode.Programmer);
-          expect(component.contingentData).toEqual({
-            StopTranslationForAllUsers: false,
-          });
-          expect(component.isProgrammerDevice).toBeTrue();
-        });
+            expect(component.searchTerm).toBe('');
+            expect(loadFirestoreUidSpy).toHaveBeenCalled();
+            expect(getStatisticsDisplayModeSpy).toHaveBeenCalled();
+            expect(readContingentDataSpy).toHaveBeenCalled();
+            expect(isProgrammerDeviceSpy).toBeDefined();
+            expect(component.currentUserUid).toBe('test-uid');
+            expect(component.displayMode).toBe(DisplayMode.Programmer);
+            expect(component.contingentData).toEqual({
+              StopTranslationForAllUsers: false,
+            });
+            expect(component.isProgrammerDevice).toBeTrue();
+          }
+        );
 
         it('should load statistics data', async () => {
           const displayedUserStatisticsExtract: any[] = [
@@ -980,51 +993,53 @@ describe('GetStatisticsComponent', () => {
       });
 
       describe('setFilterValues', () => {
-        const TEST_NAME =
-          'should set displayMode, filterSelectedMonth based on local storage values, and load allFilterMonthValues';
-        it(TEST_NAME, async () => {
-          localStorageServiceSpy.getStatisticsDisplayMode.and.returnValue(
-            Promise.resolve(DisplayMode.Programmer)
-          );
-          localStorageServiceSpy.getStatisticsSelectedMonth.and.returnValue(
-            Promise.resolve('2026-04')
-          );
-          const getAllFirestoreSearchStringsForMonthSpy =
-            utilsServiceSpy.getAllFirestoreSearchStringsForMonth.and.returnValue(
-              ['2026-02', '2026-03', '2026-04']
+        it(
+          'should set displayMode, filterSelectedMonth based on local storage values, ' +
+            'and load allFilterMonthValues',
+          async () => {
+            localStorageServiceSpy.getStatisticsDisplayMode.and.returnValue(
+              Promise.resolve(DisplayMode.Programmer)
             );
-          component.displayMode = DisplayMode.User;
-          component.selectedDisplayMode = DisplayMode.User;
-          component.filterSelectedMonth = '2026-03';
-          component.selectedMonthForStatisticsSections = '2026-03';
+            localStorageServiceSpy.getStatisticsSelectedMonth.and.returnValue(
+              Promise.resolve('2026-04')
+            );
+            const getAllFirestoreSearchStringsForMonthSpy =
+              utilsServiceSpy.getAllFirestoreSearchStringsForMonth.and.returnValue(
+                ['2026-02', '2026-03', '2026-04']
+              );
+            component.displayMode = DisplayMode.User;
+            component.selectedDisplayMode = DisplayMode.User;
+            component.filterSelectedMonth = '2026-03';
+            component.selectedMonthForStatisticsSections = '2026-03';
 
-          await (component as any).setFilterValues();
-          await fixture.whenStable();
+            await (component as any).setFilterValues();
+            await fixture.whenStable();
 
-          expect(
-            localStorageServiceSpy.getStatisticsDisplayMode
-          ).toHaveBeenCalled();
-          expect(
-            localStorageServiceSpy.getStatisticsSelectedMonth
-          ).toHaveBeenCalled();
-          expect(getAllFirestoreSearchStringsForMonthSpy).toHaveBeenCalled();
+            expect(
+              localStorageServiceSpy.getStatisticsDisplayMode
+            ).toHaveBeenCalled();
+            expect(
+              localStorageServiceSpy.getStatisticsSelectedMonth
+            ).toHaveBeenCalled();
+            expect(getAllFirestoreSearchStringsForMonthSpy).toHaveBeenCalled();
 
-          expect(component.displayMode)
-            .withContext('displayMode')
-            .toBe(DisplayMode.Programmer);
-          expect(component.selectedDisplayMode)
-            .withContext('selectedDisplayMode')
-            .toBe(DisplayMode.Programmer);
-          expect(component.filterSelectedMonth)
-            .withContext('filterSelectedMonth')
-            .toBe('2026-04');
-          expect(component.selectedMonthForStatisticsSections)
-            .withContext('selectedMonthForStatisticsSections')
-            .toBe('2026-04');
-          expect(component.allFilterMonthValues)
-            .withContext('allFilterMonthValues')
-            .toEqual(['2026-02', '2026-03', '2026-04']);
-        });
+            expect(component.displayMode)
+              .withContext('displayMode')
+              .toBe(DisplayMode.Programmer);
+            expect(component.selectedDisplayMode)
+              .withContext('selectedDisplayMode')
+              .toBe(DisplayMode.Programmer);
+            expect(component.filterSelectedMonth)
+              .withContext('filterSelectedMonth')
+              .toBe('2026-04');
+            expect(component.selectedMonthForStatisticsSections)
+              .withContext('selectedMonthForStatisticsSections')
+              .toBe('2026-04');
+            expect(component.allFilterMonthValues)
+              .withContext('allFilterMonthValues')
+              .toEqual(['2026-02', '2026-03', '2026-04']);
+          }
+        );
       });
     });
   });
@@ -1068,21 +1083,23 @@ describe('GetStatisticsComponent', () => {
         expect(spinners).toHaveSize(1);
       });
 
-      const TEST_NAME =
+      it(
         'should render two spinner elements if isNative = true (one at the top and one at the bottom, ' +
-        'so a spinner is always visible regardless of scroll position)';
-      it(TEST_NAME, () => {
-        // On native devices, the template intentionally renders two <app-spinner> elements:
-        // one at the top and one at the bottom of the page. This ensures that a loading spinner
-        // is always visible to the user, even if they have scrolled to the top or bottom.
-        // In the DOM, both spinners are present, but typically only one is visible in the viewport at a time.
-        spyOnProperty(component, 'isNative', 'get').and.returnValue(true);
-        component.isLoading = true;
-        fixture.detectChanges();
+          'so a spinner is always visible regardless of scroll position)',
+        () => {
+          // On native devices, the template intentionally renders two <app-spinner> elements:
+          // one at the top and one at the bottom of the page. This ensures that a loading spinner
+          // is always visible to the user, even if they have scrolled to the top or bottom.
+          // In the DOM, both spinners are present, but typically only one is visible in the viewport at a time.
+          spyOnProperty(component, 'isNative', 'get').and.returnValue(true);
+          component.isLoading = true;
+          fixture.detectChanges();
 
-        const spinners = fixture.nativeElement.querySelectorAll('app-spinner');
-        expect(spinners).toHaveSize(2);
-      });
+          const spinners =
+            fixture.nativeElement.querySelectorAll('app-spinner');
+          expect(spinners).toHaveSize(2);
+        }
+      );
     });
 
     describe('display statistics', () => {
@@ -1694,41 +1711,44 @@ describe('GetStatisticsComponent', () => {
         expect(getFormatDateTimeSpy).toHaveBeenCalledWith(translationDate);
       });
 
-      const TEST_NAME =
-        'should verify conditional logic: uses lastFeatureDate when present, falls back to userCreatedAt when null';
-      it(TEST_NAME, () => {
-        spyOn(component, 'getFormatDateTime').and.callFake((date: Date) => {
-          return date ? date.toISOString().split('T')[0] : '';
-        });
+      it(
+        'should verify conditional logic: uses lastTranslationDate when present, ' +
+          'falls back to userCreatedAt when null',
+        () => {
+          spyOn(component, 'getFormatDateTime').and.callFake((date: Date) => {
+            return date ? date.toISOString().split('T')[0] : '';
+          });
 
-        // Test case 1: lastTranslationDate present
-        component.statisticsData = statisticData;
-        component.displayMode = DisplayMode.User;
-        fixture.detectChanges();
+          // Test case 1: lastTranslationDate present
+          component.statisticsData = statisticData;
+          component.displayMode = DisplayMode.User;
+          fixture.detectChanges();
 
-        let translationDateCell = fixture.nativeElement.querySelector(
-          '.user-stat-details .detail-row .translation-date'
-        );
-        const dateWithLastTranslation = translationDateCell.textContent.trim();
+          let translationDateCell = fixture.nativeElement.querySelector(
+            '.user-stat-details .detail-row .translation-date'
+          );
+          const dateWithLastTranslation =
+            translationDateCell.textContent.trim();
 
-        // Test case 2: lastTranslationDate null
-        statisticData.displayedUserStatistics[0].lastTranslationDate = null;
-        component.statisticsData = {
-          ...statisticData,
-          displayedUserStatistics: [...statisticData.displayedUserStatistics],
-        };
-        fixture.detectChanges();
+          // Test case 2: lastTranslationDate null
+          statisticData.displayedUserStatistics[0].lastTranslationDate = null;
+          component.statisticsData = {
+            ...statisticData,
+            displayedUserStatistics: [...statisticData.displayedUserStatistics],
+          };
+          fixture.detectChanges();
 
-        translationDateCell = fixture.nativeElement.querySelector(
-          '.user-stat-details .detail-row .translation-date'
-        );
-        const dateWithCreation = translationDateCell.textContent.trim();
+          translationDateCell = fixture.nativeElement.querySelector(
+            '.user-stat-details .detail-row .translation-date'
+          );
+          const dateWithCreation = translationDateCell.textContent.trim();
 
-        // Verify they use different dates
-        expect(dateWithLastTranslation).toBe('2026-03-15');
-        expect(dateWithCreation).toBe('2026-03-10');
-        expect(dateWithLastTranslation).not.toEqual(dateWithCreation);
-      });
+          // Verify they use different dates
+          expect(dateWithLastTranslation).toBe('2026-03-15');
+          expect(dateWithCreation).toBe('2026-03-10');
+          expect(dateWithLastTranslation).not.toEqual(dateWithCreation);
+        }
+      );
     });
 
     describe('info button interactions', () => {

@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 import { ModalController } from '@ionic/angular/standalone';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { of, EMPTY } from 'rxjs';
+import { of, EMPTY, BehaviorSubject, Subject } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 
 import { TabSettingsPage } from './tab-settings.page';
@@ -120,6 +120,9 @@ describe('TabSettingsPage', () => {
   let localStorageServiceSpy: jasmine.SpyObj<LocalStorageService>;
   let textSpeechServiceSpy: jasmine.SpyObj<TextSpeechService>;
   let firebaseFirestoreUtilsServiceSpy: jasmine.SpyObj<FirebaseFirestoreUtilsService>;
+  let showBackButtonSub: BehaviorSubject<boolean> =
+    new BehaviorSubject<boolean>(false);
+  let backButtonClickedSub: Subject<void> = new Subject<void>();
 
   beforeEach(async () => {
     utilsServiceSpy = jasmine.createSpyObj(
@@ -128,6 +131,10 @@ describe('TabSettingsPage', () => {
       {
         isNative: false,
         logoClicked$: EMPTY,
+        backButtonClickedSub: backButtonClickedSub,
+        backButtonClicked$: backButtonClickedSub.asObservable(),
+        showBackButtonSub: showBackButtonSub,
+        showBackButton$: showBackButtonSub.asObservable(),
       }
     );
 
@@ -285,15 +292,23 @@ describe('TabSettingsPage', () => {
     });
 
     describe('accordion behavior', () => {
-      it('should set openAccordion to null and showAllAccordions to true when showAll is called', () => {
-        component.openAccordion = 'language';
-        component.showAllAccordions = false;
+      it(
+        'should set openAccordion to null, showAllAccordions to true, and emit false on showBackButtonSub ' +
+          'when showAllAccordionsAndHideBackButton is called',
+        () => {
+          component.openAccordion = 'language';
+          component.showAllAccordions = false;
+          spyOn(utilsServiceSpy.showBackButtonSub, 'next');
 
-        component.showAll();
+          component.showAllAccordionsAndHideBackButton();
 
-        expect(component.openAccordion).toBeNull();
-        expect(component.showAllAccordions).toBeTrue();
-      });
+          expect(component.openAccordion).toBeNull();
+          expect(component.showAllAccordions).toBeTrue();
+          expect(utilsServiceSpy.showBackButtonSub.next).toHaveBeenCalledWith(
+            false
+          );
+        }
+      );
 
       it('should set openAccordion to the selected value and showAllAccordions to false on accordion change', () => {
         const event = {
@@ -563,6 +578,22 @@ describe('TabSettingsPage', () => {
 
         expect(openFeedbackAccordionSpy).toHaveBeenCalled();
       });
+
+      it('should subscribe to backButtonClicked$ and call showAllAccordionsAndHideBackButton', () => {
+        const backButtonClicked$ = new EventEmitter<void>();
+        Object.defineProperty(utilsServiceSpy, 'backButtonClicked$', {
+          get: () => backButtonClicked$.asObservable(),
+        });
+        const showAllAccordionsAndHideBackButtonSpy = spyOn(
+          component,
+          'showAllAccordionsAndHideBackButton'
+        );
+
+        (component as any).setupSubscriptions();
+        backButtonClicked$.emit();
+
+        expect(showAllAccordionsAndHideBackButtonSpy).toHaveBeenCalled();
+      });
     });
   });
 
@@ -673,9 +704,9 @@ describe('TabSettingsPage', () => {
       let changeLogAccordion: HTMLElement;
       let mobileAppAccordion: HTMLElement;
       let sourceAccordion: HTMLElement;
-      let closeButtonArea: HTMLElement;
+      let backButtonArea: HTMLElement;
 
-      function queryAccordionsAndCloseButton() {
+      function queryAccordionsAndGoBackButton() {
         languageAccordion = fixture.nativeElement.querySelector(
           'app-language-accordion'
         );
@@ -703,9 +734,7 @@ describe('TabSettingsPage', () => {
         sourceAccordion = fixture.nativeElement.querySelector(
           'app-get-source-accordion'
         );
-        closeButtonArea = fixture.nativeElement.querySelector(
-          '.accordion-close-button'
-        );
+        backButtonArea = fixture.nativeElement.querySelector('#go-back');
       }
 
       beforeEach(() => {
@@ -713,12 +742,13 @@ describe('TabSettingsPage', () => {
         component.selectedLanguage = 'de';
         component.showAllAccordions = true;
         component.openAccordion = null;
+        utilsServiceSpy.showBackButtonSub.next(false);
 
         fixture.detectChanges();
       });
 
       it('should render all accordion components when no accordion is open', () => {
-        queryAccordionsAndCloseButton();
+        queryAccordionsAndGoBackButton();
 
         expect(languageAccordion).toBeTruthy();
         expect(targetLanguagesAccordion).toBeTruthy();
@@ -730,18 +760,17 @@ describe('TabSettingsPage', () => {
         expect(mobileAppAccordion).toBeTruthy();
         expect(sourceAccordion).toBeTruthy();
 
-        expect(closeButtonArea).toBeNull();
+        expect(backButtonArea).toBeNull();
       });
 
-      it('should render only selected accordion and close button in single-accordion mode', () => {
+      it('should render only selected accordion in single-accordion mode', () => {
         component.openAccordion = 'language';
         component.showAllAccordions = false;
         fixture.detectChanges();
 
-        queryAccordionsAndCloseButton();
+        queryAccordionsAndGoBackButton();
 
         expect(languageAccordion).toBeTruthy();
-        expect(closeButtonArea).toBeTruthy();
 
         expect(targetLanguagesAccordion).toBeNull();
         expect(ttsAccordion).toBeNull();
@@ -769,31 +798,25 @@ describe('TabSettingsPage', () => {
 
         expect(component.openAccordion).toBe('language');
         expect(component.showAllAccordions).toBeFalse();
-
-        const closeButtonArea = fixture.nativeElement.querySelector(
-          '.accordion-close-button'
-        );
-        expect(closeButtonArea).toBeTruthy();
       });
 
-      it('should show all accordions again when close button is clicked', () => {
-               // Arrange: language accordion is open and single-accordion mode is active
+      it('should show all accordions again when go-back button is clicked', () => {
+        // Arrange: language accordion is open and single-accordion mode is active
         component.openAccordion = 'language';
         component.showAllAccordions = false;
+        utilsServiceSpy.showBackButtonSub.next(true);
         fixture.detectChanges();
 
-        const closeButton = fixture.nativeElement.querySelector(
-          '.accordion-close-button ion-button',
-        ) as HTMLElement;
-        expect(closeButton).toBeTruthy();
+        queryAccordionsAndGoBackButton();
+        expect(backButtonArea).toBeTruthy();
 
-        // Act: click the close button to exit single-accordion mode
-        closeButton.dispatchEvent(new Event('click'));
+        // Act: click the back button to exit single-accordion mode
+        backButtonArea.dispatchEvent(new Event('click'));
         fixture.detectChanges();
 
-        queryAccordionsAndCloseButton();
+        queryAccordionsAndGoBackButton();
 
-        // Assert: all accordions are shown as closed and close button is not visible
+        // Assert: all accordions are shown as closed and go-back button is not visible
         expect(component.showAllAccordions).toBeTrue();
         expect(component.openAccordion).toBeNull();
 
@@ -806,8 +829,8 @@ describe('TabSettingsPage', () => {
         expect(changeLogAccordion).toBeTruthy();
         expect(mobileAppAccordion).toBeTruthy();
         expect(sourceAccordion).toBeTruthy();
-        
-        expect(closeButtonArea).toBeNull();
+
+        expect(backButtonArea).toBeNull();
       });
     });
   });

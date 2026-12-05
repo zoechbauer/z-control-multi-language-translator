@@ -52,7 +52,7 @@ describe('LanguageAccordionComponent', () => {
 
       expect(text).toContain('Hinweis');
       expect(text).toContain(
-        'Die App-Sprache wird standardmäßig von den Spracheinstellungen Ihres Geräts bestimmt.'
+        'Wurde eine andere Sprache als Deutsch oder Englisch eingestellt, wird die App in Englisch angezeigt.',
       );
       expect(text).not.toContain('Note');
     });
@@ -65,7 +65,7 @@ describe('LanguageAccordionComponent', () => {
 
       expect(text).toContain('Note');
       expect(text).toContain(
-        "The app language defaults to your device's language setting."
+        'If a language other than German or English is set, the app will be displayed in English',
       );
       expect(text).not.toContain('Hinweis');
     });

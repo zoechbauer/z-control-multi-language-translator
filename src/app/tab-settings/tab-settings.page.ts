@@ -1,8 +1,11 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { Subscription } from 'rxjs';
-import { TranslateService, TranslatePipe } from '@ngx-translate/core';
-import { IonContent, IonicModule } from '@ionic/angular';
 import { NgIf } from '@angular/common';
+import {
+  IonAccordionGroup,
+  IonContent,
+} from '@ionic/angular/standalone';
+import { TranslateService, TranslatePipe } from '@ngx-translate/core';
+import { Subscription } from 'rxjs';
 
 import { environment } from '@env/environment';
 import { LogoType, Tab } from '../shared/enums';
@@ -45,7 +48,8 @@ type AccordionValue = (typeof ACCORDION_VALUES)[number];
   templateUrl: './tab-settings.page.html',
   imports: [
     NgIf,
-    IonicModule,
+    IonAccordionGroup,
+    IonContent,
     TranslatePipe,
     HeaderComponent,
     LanguageAccordionComponent,
@@ -101,13 +105,16 @@ export class TabSettingsPage implements OnInit, OnDestroy {
     this.subscriptions.push(
       this.localStorage.selectedLanguage$.subscribe(async (lang) => {
         this.translate.use(lang);
-        this.translate.setDefaultLang(lang);
+        this.translate.setFallbackLang(lang);
         this.selectedLanguage = lang;
         await this.localStorage.loadTargetLanguages();
         this.isLoading = false;
       }),
       this.utilsService.logoClicked$.subscribe(() => {
         this.openFeedbackAccordion();
+      }),
+      this.utilsService.backButtonClicked$.subscribe(() => {
+        this.showAllAccordionsAndHideBackButton();
       }),
       this.localStorage.textToSpeechValues$.subscribe(
         (ttsValues: TextToSpeechValues) => {
@@ -164,6 +171,8 @@ export class TabSettingsPage implements OnInit, OnDestroy {
 
     this.openAccordion = value;
     this.showAllAccordions = this.openAccordion == null;
+
+    this.utilsService.showBackButtonSub.next(!this.showAllAccordions);
   }
 
   /**
@@ -198,7 +207,7 @@ export class TabSettingsPage implements OnInit, OnDestroy {
     if (lang) {
       await this.localStorage.saveSelectedLanguage(lang);
       this.translate.use(lang);
-      this.translate.setDefaultLang(lang);
+      this.translate.setFallbackLang(lang);
       await this.removeBaseLangFromTargetLanguages(lang);
     }
   }
@@ -238,11 +247,12 @@ export class TabSettingsPage implements OnInit, OnDestroy {
   }
 
   /**
-   * Shows all accordions by resetting the openAccordion value and setting the showAllAccordions flag.
+   * Shows all accordions and hides the back button.
    */
-  showAll() {
+  showAllAccordionsAndHideBackButton() {
     this.openAccordion = null;
     this.showAllAccordions = true;
+    this.utilsService.showBackButtonSub.next(false);
   }
 
   /**

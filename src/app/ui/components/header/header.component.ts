@@ -1,4 +1,4 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, Input, inject, OnDestroy, OnInit } from '@angular/core';
 import {
   IonHeader,
   IonToolbar,
@@ -9,6 +9,7 @@ import {
 } from '@ionic/angular/standalone';
 import { NgIf, AsyncPipe } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { Subscription } from 'rxjs';
 
 import { LogoType, Tab } from '@app/shared/enums';
 import { UtilsService } from '@app/services/utils.service';
@@ -30,10 +31,10 @@ import { LogoComponent } from '../logo/logo.component';
     IonTitle,
     NgIf,
     AsyncPipe,
-    LogoComponent
+    LogoComponent,
   ],
 })
-export class HeaderComponent {
+export class HeaderComponent implements OnInit, OnDestroy {
   translate = inject(TranslateService);
   readonly utilsService = inject(UtilsService);
   readonly connectivityService = inject(ConnectivityService);
@@ -42,6 +43,16 @@ export class HeaderComponent {
   @Input() selectedTargetLanguages: string[] = [];
   LogoType = LogoType;
   Tab = Tab;
+  showBackButton = false;
+  subscriptions: Subscription[] = [];
+
+  ngOnInit() {
+    this.subscriptions.push(
+      this.utilsService.showBackButton$.subscribe((show) => {
+        this.showBackButton = show;
+      })
+    );
+  }
 
   /**
    * Determines if the screen size is considered large.
@@ -106,5 +117,20 @@ export class HeaderComponent {
    */
   openHelpModal(): Promise<void> {
     return this.utilsService.openHelpModal();
+  }
+
+  /**
+   * Handles the back button click event.
+   * @param event The click event.
+   */
+  goBack(event: Event) {
+    this.utilsService.backButtonClickedSub.next(true);
+  }
+
+  /**
+   * Cleans up subscriptions when the component is destroyed.
+   */
+  ngOnDestroy(): void {
+    this.subscriptions.forEach((subscription) => subscription.unsubscribe());
   }
 }

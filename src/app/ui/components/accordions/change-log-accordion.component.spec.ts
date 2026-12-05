@@ -33,4 +33,8 @@ describe('ChangeLogAccordionComponent', () => {
     component.openChangelog();
     expect(component.ionChange.emit).toHaveBeenCalled();
   });
+
+  it('should have the correct app name', () => {
+    expect(component.appName).toBe('z-control Translator');
+  });
 });

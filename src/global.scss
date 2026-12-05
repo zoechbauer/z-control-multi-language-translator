@@ -68,7 +68,7 @@ body.native-app {
 }
 
 .web-app ion-header ion-toolbar {
-  padding-top: 0 !important;
+  padding-top: 0;
 }
 
 ion-header {
@@ -76,14 +76,14 @@ ion-header {
   padding-right: 0;
 
   ion-toolbar {
-    --background: var(--ion-color-primary) !important;
-    --color: #fff !important;
+    --background: var(--ion-color-primary);
+    --color: #fff;
     padding-right: 0;
 
     ion-title,
     ion-button,
     ion-icon {
-      color: #fff !important;
+      color: #fff;
     }
   }
 }
@@ -98,25 +98,25 @@ ion-tab-bar {
 }
 
 // Compatibility styles for legacy Android versions (e.g., Android 11)
-ion-header ion-toolbar:first-of-type {
+body.native-app ion-header ion-toolbar:first-of-type {
   padding-top: var(--safe-area-top-fix, 24px);
 }
 
 @media (prefers-color-scheme: dark) {
   body {
-    background-color: #000000 !important; /* dark splash color for mobile */
+    background-color: #000000; /* dark splash color for mobile */
   }
 }
 
 @media (prefers-color-scheme: light) {
   body {
-    background-color: #ffffff !important; /* light splash color for mobile */
+    background-color: #ffffff; /* light splash color for mobile */
   }
 }
 
 @media (prefers-color-scheme: light) {
   ion-toolbar {
-    --background: #ffffff !important;
+    --background: #ffffff;
   }
 }
 
@@ -143,7 +143,7 @@ ion-header ion-toolbar:first-of-type {
 
     // content ends horizontally before navigation bar in landscape mode
     max-width: calc(100vw - var(--safe-area-right-fix, 65px));
-    overflow-x: auto !important;
+    overflow-x: auto;
   }
 }
 
@@ -151,14 +151,14 @@ ion-header ion-toolbar:first-of-type {
 .manual-instructions-modal,
 .user-detail-modal {
   // Modal ends vertically above navigation bar in portrait mode
-  max-height: calc(100vh - var(--safe-area-bottom-fix, 44px)) !important;
-  overflow-y: auto !important;
+  max-height: calc(100vh - var(--safe-area-bottom-fix, 44px));
+  overflow-y: auto;
 
   &.landscape {
     // Modal ends horizontally before navigation bar in landscape mode
     max-width: calc(100vw - var(--safe-area-right-fix, 65px));
-    overflow-x: auto !important;
-    max-height: 100vh !important;
+    overflow-x: auto;
+    max-height: 100vh;
     margin-right: 24px;
   }
 
@@ -236,5 +236,12 @@ ion-title {
 
   .additional-right-margin {
     margin-right: 36px;
+  }
+
+  .accordion-expanded ion-icon {
+    margin-right: 6px;
+    margin-bottom: 3px;
+    vertical-align: middle;
+    color: var(--ion-text-color);
   }
 }

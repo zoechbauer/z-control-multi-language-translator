@@ -43,7 +43,7 @@ describe('SystemBarsService', () => {
         matches: true,
       } as MediaQueryList);
 
-      const isDarkMode = await service.getCurrentIsDarkMode();
+      const isDarkMode = service.getCurrentIsDarkMode();
 
       expect(isDarkMode).toBeTrue();
       expect(matchMediaSpy).toHaveBeenCalledWith(
@@ -56,7 +56,7 @@ describe('SystemBarsService', () => {
         matches: false,
       } as MediaQueryList);
 
-      const isDarkMode = await service.getCurrentIsDarkMode();
+      const isDarkMode = service.getCurrentIsDarkMode();
 
       expect(isDarkMode).toBeFalse();
       expect(matchMediaSpy).toHaveBeenCalledWith(

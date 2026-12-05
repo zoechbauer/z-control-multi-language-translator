@@ -1,17 +1,17 @@
 /* Only for Karma/Jasmine browser runner - remove Ionic's height constraints */
 html, body {
-  height: 100% !important;
-  overflow-y: visible !important;
+  height: 100%;
+  overflow-y: visible;
 }
 
 body {
-  position: static !important;
-  min-height: auto !important;
+  position: static;
+  min-height: auto;
 }
 
 /* Let Jasmine report expand freely */
 .jasmine-results {
-  height: auto !important;
-  overflow: visible !important;
-  max-height: none !important;
+  height: auto;
+  overflow: visible;
+  max-height: none;
 }
