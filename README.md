@@ -264,15 +264,8 @@ When the monthly quota is reached, translations continue to work in **simulated 
 
 ## Documentation
 
-- [TODO — Open activities](docs/TODO-list-open-activities.md)
-- [Docs index](docs/README.md)
-
-### Recommended Reading
-
-- [Getting Started Guide](docs/README.md)
-- [Local Testing Guide](docs/local-testing-guide-secureTranslate.md)
-- [Mobile Installation](docs/mobile-installation-guide.md)
-- [Coding Guidelines](docs/coding-guidelines.md)
+- [TODO List](docs/TODO-list-open-activities.md)
+- [Documentation index](docs/README.md)
 
 ## Privacy Policy
 

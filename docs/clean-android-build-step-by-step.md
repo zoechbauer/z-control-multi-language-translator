@@ -71,7 +71,3 @@ This guide helps you perform a clean build and deployment of your Ionic + Angula
   - Make sure your `@ionic/angular`, `@capacitor/core`, and all plugins are compatible and on the same major version.
   - Check the device logs in Android Studio for additional error details.
   - Try running with live reload (`ionic cap run android --external -l`) to see if the problem is only in production builds.
-
-## Notes
-
-- This document is for tracking and resolving Android build issues in this project. Add any new problems and solutions here as you encounter them.
