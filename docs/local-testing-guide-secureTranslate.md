@@ -368,7 +368,88 @@ Make sure the `port` matches the one you used above.
 - If you use TypeScript, make sure `"sourceMap": true` is set in your `tsconfig.json` and your code is built (`npm run build` or `tsc --watch`).
 - If you see "breakpoints ignored because generated code not found," check that your `outDir` and `sourceMap` settings are correct and that VS Code is opening the built files with source maps.
 
----
+## Debugging the Web Frontend with VS Code
 
-**Maintained by:** Hans Zöchbauer  
-**Last Updated:** March 7, 2026
+The repository includes [.vscode/launch.json](../.vscode/launch.json) with a Chrome
+launch configuration for the Angular development server:
+
+```json
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Angular/Ionic: Chrome",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:4200",
+      "webRoot": "${workspaceFolder}",
+      "sourceMaps": true
+    }
+  ]
+}
+```
+
+### Start and debug
+
+1. Start the frontend from the repository root:
+
+   ```powershell
+   npm start
+   ```
+
+2. Wait until Angular reports that it is listening on `http://localhost:4200`.
+3. Open **Run and Debug** in VS Code.
+4. Select **Angular/Ionic: Chrome**.
+5. Press `F5` or click **Start Debugging**.
+6. Set breakpoints in the source TypeScript file and reproduce the behavior.
+
+Stop the Angular server with `Ctrl+C` after debugging.
+
+If a breakpoint is skipped:
+
+- Confirm that the browser page was opened by the VS Code launch configuration.
+- Refresh the page after VS Code attaches.
+- Check that source maps are enabled in the launch configuration.
+- Restart both `npm start` and the debug session after changing Angular or TypeScript configuration.
+
+## Debugging the Android Frontend with Chrome
+
+Chrome can inspect the WebView in a debug build running on a physical device or
+emulator.
+
+### Start Android live reload
+
+Enable Developer options and USB debugging on the Android device, connect it to
+the PC, and accept the debugging authorization prompt.
+
+From the repository root, run:
+
+```powershell
+npx ionic cap run android --external --livereload
+```
+
+Keep the device and development PC on the same network. To stop live reload, press
+`Ctrl+C` in the terminal.
+
+### Inspect the app WebView
+
+1. Confirm that the device appears in Android Studio or with `adb devices`.
+2. Open Chrome on the PC.
+3. Navigate to `chrome://inspect/#devices`.
+4. Enable **Discover USB devices**.
+5. Locate the `z-control Ionic Setup` WebView under the connected device.
+6. Click **inspect**.
+7. Use the **Console**, **Sources**, and **Network** panels to reproduce the issue.
+
+Set breakpoints in source-mapped TypeScript files in the **Sources** panel. Use
+**Network** to inspect emulator or callable request failures and verify the active
+host and Firebase emulator settings.
+
+If the WebView is not listed:
+
+- Confirm that USB debugging and device authorization are active.
+- Run `adb devices` and resolve any `unauthorized` or offline entry.
+- Disable and re-enable **Discover USB devices** in Chrome.
+- Close and reopen `chrome://inspect/#devices`.
+- Rebuild and reconnect the app in debug mode.
+

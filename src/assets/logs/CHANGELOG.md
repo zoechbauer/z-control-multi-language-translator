@@ -10,16 +10,25 @@ This project uses a simplified major.minor versioning scheme:
 - Minor versions indicate new features, improvements, and bug fixes.
 - Patch numbers are intentionally omitted; all changes are released as major or minor versions.
 
-## [2.13] – YYYY-MM-DD
+## [2.13] – 2027-01-01
+
+### 🚀 Improvements
+
+- Firebase Emulator and Firebase Staging integrations are disabled in production, even when configured in environment settings.
 
 ### 🔧 Internal
 
 - Updated Angular, Capacitor, Ionic, Karma, Jasmine, and ESLint dependencies.
 - Added `docs/npm-dependency-workflow.md` to document recommended npm dependency workflows, including install, ci, and update commands.
+- Fixed `launch.json` to use frontend launch configurations instead of Firebase Functions definitions.
+- Refactored `app.config.ts` to make the application configuration easier to maintain.
+- Added missing entries to `.env.local.template`, which is used to generate `.env.local`.
+- Updated `generate-env.js` and the environment template files.
+- Updated `docs/firebase-config-environment-files.md` with improved Firebase configuration guidance.
 - Added other relevant documentation from the z&#8209;control IONIC Setup app.
 - Improved `docs/README.md` by linking to every document listed in it.
 - Added splash images featuring the z&#8209;control logo.
-- The test suite now contains **708 specs with 99.6% statement coverage**.
+- The test suite now contains **710 specs with 99.6% statement coverage**.
 
 ## [2.12] – 2026-12-04
 

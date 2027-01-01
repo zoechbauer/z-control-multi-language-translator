@@ -7,12 +7,16 @@ import { environment } from 'src/environments/environment';
 })
 export class FirebaseCredentials {
   /**
-   * This function checks the environment configuration to determine 
-   * whether to use the staging Firebase functions or the production ones.
-   * @returns The Firebase configuration object based on whether staging functions are used.
+   * Selects the Firebase configuration for the current environment.
+   * Staging credentials are allowed only in non-production builds.
+   * @returns The Firebase configuration for production or local development.
    */
   static getFirebaseCredentials() {
-    return environment.useStagingFunctions
+    if (environment.production) {
+      return environment.firebase;
+    }
+
+    return environment.app?.useStagingFunctions
       ? environment.firebaseStaging
       : environment.firebase;
   }

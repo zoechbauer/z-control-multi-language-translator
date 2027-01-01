@@ -1,6 +1,8 @@
 # z-control Translator
 
-Translate text into multiple languages instantly — fast, easy, and powered by Google Translate!
+Ship with built-in quota management from day one, instead of scrambling to add usage limits after free users run up your cloud bill.
+
+**Translate text into multiple languages instantly** — fast, easy, and powered by Google Translate!
 
 z-control Translator is a modern, user-friendly app built with Ionic and Angular.  
 Instantly translate text up to 100 characters into up to 5 selected languages, listen to translations with text-to-speech, and track your monthly translation quota.  
@@ -22,6 +24,7 @@ Enjoy a clean, accessible design, multi-language UI, and built-in help — all w
 - **Built-in help**: Comprehensive help page with step-by-step instructions and FAQs
 - **Related products**: Easy access to z-control products and feedback channels
 - **Privacy-first**: No data storage — translations are processed securely via Google, text is never stored locally
+- **Backend**: powered by [z-control Backend Functions](https://github.com/zoechbauer/z-control-backend-functions)
 
 Download now for free and translate, listen, and learn with ease!
 
@@ -52,6 +55,7 @@ Installation and setup guidance is included in the app's help section.
 - **State Management**: RxJS (BehaviorSubject, Subject)
 - **Testing**: Karma + Jasmine (frontend), Vitest + Istanbul (backend)
 - **Deployment**: Firebase Hosting, Capacitor (Android)
+- **AI**: Github Copilot
 
 ## 📁 Project Structure
 

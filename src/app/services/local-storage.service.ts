@@ -21,8 +21,11 @@ enum LocalStorage {
 })
 export class LocalStorageService {
   private readonly storage = inject(Storage);
-  private readonly googleTranslateService = inject(TranslationGoogleTranslateService);
+  private readonly googleTranslateService = inject(
+    TranslationGoogleTranslateService
+  );
   private readonly utilsService = inject(UtilsService);
+  private storageReady: Promise<Storage> | null = null;
 
   /**
    * Emits the firestore UID of the user (e.g. anonymous user).
@@ -104,10 +107,20 @@ export class LocalStorageService {
   statisticsSelectedMonth$ = this.statisticsSelectedMonthSubject.asObservable();
 
   /**
-   * Initializes the local storage.
+   * Initializes the storage by creating it if it doesn't exist.
    */
+  private ensureStorage(): Promise<Storage> {
+    if (!this.storageReady) {
+      this.storageReady = this.storage.create().catch((error) => {
+        this.storageReady = null;
+        throw error;
+      });
+    }
+    return this.storageReady;
+  }
+
   private async initStorage() {
-    await this.storage.create();
+    await this.ensureStorage();
   }
 
   /**
@@ -150,6 +163,7 @@ export class LocalStorageService {
    * @returns The selected or default language code
    */
   async loadSelectedOrDefaultLanguage(): Promise<string> {
+    await this.ensureStorage();
     const selectedLanguage = await this.storage.get(
       LocalStorage.SelectedLanguage
     );
@@ -188,6 +202,7 @@ export class LocalStorageService {
       throw new Error('Language must be provided');
     }
     try {
+      await this.ensureStorage();
       await this.storage.set(LocalStorage.SelectedLanguage, language);
       this.selectedLanguageSubject.next(language);
       await this.setSelectedOrDefaultLanguageName(language);
@@ -202,6 +217,7 @@ export class LocalStorageService {
    */
   async saveTargetLanguages(languages: string[]) {
     try {
+      await this.ensureStorage();
       await this.storage.set(
         LocalStorage.TargetLanguages,
         JSON.stringify(languages)
@@ -220,6 +236,7 @@ export class LocalStorageService {
    * Loads the array of target languages from storage, or sets to empty if not found.
    */
   async loadTargetLanguages() {
+    await this.ensureStorage();
     const targetLanguages = await this.storage.get(
       LocalStorage.TargetLanguages
     );
@@ -241,6 +258,7 @@ export class LocalStorageService {
    * @returns The loaded or default text-to-speech values
    */
   async loadTextToSpeechValues(): Promise<TextToSpeechValues> {
+    await this.ensureStorage();
     const ttsValues = await this.storage.get(LocalStorage.TextToSpeechValues);
     if (ttsValues) {
       this.textToSpeechValuesSubject.next(JSON.parse(ttsValues));
@@ -258,6 +276,7 @@ export class LocalStorageService {
    */
   async saveTextToSpeechValues(values: TextToSpeechValues) {
     try {
+      await this.ensureStorage();
       await this.storage.set(
         LocalStorage.TextToSpeechValues,
         JSON.stringify(values)
@@ -307,6 +326,7 @@ export class LocalStorageService {
    * @returns The stored firestore UID or null if not found
    */
   async loadFirestoreUid(): Promise<string | null> {
+    await this.ensureStorage();
     const firestoreUid = await this.storage.get(LocalStorage.CurrentUser);
     if (firestoreUid) {
       this.firestoreUidSubject.next(firestoreUid);
@@ -321,6 +341,7 @@ export class LocalStorageService {
    */
   async saveFirestoreUid(uid: string): Promise<void> {
     try {
+      await this.ensureStorage();
       await this.storage.set(LocalStorage.CurrentUser, uid);
     } catch (error) {
       console.error('Error saving current user UID:', error);
@@ -334,6 +355,7 @@ export class LocalStorageService {
    */
   async getStatisticsDisplayMode(): Promise<DisplayMode> {
     let displayMode: DisplayMode;
+    await this.ensureStorage();
     const rawValue = await this.storage.get(LocalStorage.StatisticsDisplayMode);
 
     if (rawValue && Object.values(DisplayMode).includes(rawValue)) {
@@ -352,6 +374,7 @@ export class LocalStorageService {
    */
   async saveStatisticsDisplayMode(displayMode: DisplayMode): Promise<void> {
     try {
+      await this.ensureStorage();
       await this.storage.set(LocalStorage.StatisticsDisplayMode, displayMode);
       this.statisticsDisplayModeSubject.next(displayMode);
     } catch (error) {
@@ -384,6 +407,7 @@ export class LocalStorageService {
     isProgrammerDevice = false
   ): Promise<string> {
     let selectedMonth: string;
+    await this.ensureStorage();
     const rawValue: string = await this.storage.get(
       LocalStorage.StatisticsSelectedMonth
     );
@@ -427,6 +451,7 @@ export class LocalStorageService {
    */
   async saveStatisticsSelectedMonth(selectedMonth: string): Promise<void> {
     try {
+      await this.ensureStorage();
       const convertedSelectedMonth =
         selectedMonth.length === 7
           ? selectedMonth

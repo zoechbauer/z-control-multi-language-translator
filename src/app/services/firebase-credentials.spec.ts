@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Capacitor } from '@capacitor/core';
 
 import { environment } from 'src/environments/environment';
 import { FirebaseCredentials } from './firebase-credentials';
@@ -23,13 +24,37 @@ describe('FirebaseCredentials', () => {
   });
 
   describe('getFirebaseCredentials', () => {
-    it('should return the staging Firebase credentials when useStagingFunctions is true', () => {
-      environment.useStagingFunctions = true;
+    it('should return staging credentials in a development web build', () => {
+      environment.production = false;
+      environment.app.useStagingFunctions = true;
+      spyOn(Capacitor, 'isNativePlatform').and.returnValue(false);
       expect(FirebaseCredentials.getFirebaseCredentials()).toBe(environment.firebaseStaging);
     });
 
-    it('should return the production Firebase credentials when useStagingFunctions is false', () => {
-      environment.useStagingFunctions = false;
+    it('should return staging credentials in a development native build', () => {
+      environment.production = false;
+      environment.app.useStagingFunctions = true;
+      spyOn(Capacitor, 'isNativePlatform').and.returnValue(true);
+      expect(FirebaseCredentials.getFirebaseCredentials()).toBe(environment.firebaseStaging);
+    });
+
+    it('should return production credentials in a production web build', () => {
+      environment.production = true;
+      environment.app.useStagingFunctions = true;
+      spyOn(Capacitor, 'isNativePlatform').and.returnValue(false);
+      expect(FirebaseCredentials.getFirebaseCredentials()).toBe(environment.firebase);
+    });
+
+    it('should return production credentials in a production native build', () => {
+      environment.production = true;
+      environment.app.useStagingFunctions = true;
+      spyOn(Capacitor, 'isNativePlatform').and.returnValue(true);
+      expect(FirebaseCredentials.getFirebaseCredentials()).toBe(environment.firebase);
+    });
+
+    it('should return production credentials when staging is disabled', () => {
+      environment.production = false;
+      environment.app.useStagingFunctions = false;
       expect(FirebaseCredentials.getFirebaseCredentials()).toBe(environment.firebase);
     });
   });

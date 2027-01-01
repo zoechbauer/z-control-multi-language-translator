@@ -25,7 +25,7 @@ function readDotEnv(file) {
 }
 
 const dotEnv = readDotEnv(path.resolve(__dirname, "..", ".env.local"));
-const envSource = {...dotEnv, ...process.env};
+const envSource = { ...dotEnv, ...process.env };
 
 function v(key, fallback = "") {
   return envSource[key] !== undefined ? envSource[key] : fallback;
@@ -58,7 +58,9 @@ function makeEnv(prod = false) {
       simulateTranslation:
         v("SIMULATE_TRANSLATION", "false").toLowerCase() === "true",
       useFirebaseEmulator:
-        v("USE_FIREBASE_EMULATOR", "false").toLowerCase() === "true",
+        !prod && v("USE_FIREBASE_EMULATOR", "false").toLowerCase() === "true",
+      useStagingFunctions:
+        !prod && v("USE_STAGING_FUNCTIONS", "false").toLowerCase() === "true",
       programmerDevices: {
         updateUsermap:
           v("PROGRAMMER_DEVICES_UPDATE_USERMAP", "false").toLowerCase() ===
@@ -81,7 +83,6 @@ function makeEnv(prod = false) {
       appId: v("FIREBASE_APP_ID", ""),
       measurementId: v("FIREBASE_MEASUREMENT_ID", ""),
     },
-    useStagingFunctions: v("USE_STAGING_FUNCTIONS", "false") === "true",
     firebaseStaging: {
       apiKey: v("FIREBASE_STAGING_API_KEY", ""),
       authDomain: v("FIREBASE_STAGING_AUTH_DOMAIN", ""),
@@ -123,12 +124,16 @@ try {
       console.log("Replaced measurement id placeholder in src/index.html");
     }
     if (isStaging) {
-      console.log("Using staging Firebase configuration");
+      console.log(
+        "Development uses the staging Firebase configuration; production uses the deployed Firebase configuration."
+      );
     }
     const usingEmulator =
       v("USE_FIREBASE_EMULATOR", "false").toLowerCase() === "true";
     if (usingEmulator) {
-      console.log("Using Firebase emulator");
+      console.log(
+        "Firebase Emulator enabled for development only; production uses deployed Firebase services."
+      );
     }
   }
 } catch (e) {

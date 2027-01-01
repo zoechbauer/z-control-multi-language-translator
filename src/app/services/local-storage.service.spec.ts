@@ -528,6 +528,30 @@ describe('LocalStorageService', () => {
       expect(storageSpy.create).toHaveBeenCalled();
     });
 
+    it('should initialize the storage only once', async () => {
+      const translateServiceSpy = createTranslateServiceSpy();
+      await service.initializeServicesAsync(translateServiceSpy);
+      await service.initializeServicesAsync(translateServiceSpy);
+      expect(storageSpy.create).toHaveBeenCalledTimes(1);
+    });
+
+    it('should log and fall back if storage initialization fails', async () => {
+      storageSpy.create.and.returnValue(
+        Promise.reject(new Error('init failed'))
+      );
+      const translateServiceSpy = createTranslateServiceSpy();
+      const consoleErrorSpy = spyOn(console, 'error');
+
+      await service.initializeServicesAsync(translateServiceSpy);
+
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        'App initialization failed:',
+        new Error('init failed')
+      );
+      expect(translateServiceSpy.setFallbackLang).toHaveBeenCalledWith('en');
+      expect(translateServiceSpy.use).toHaveBeenCalledWith('en');
+    });
+
     it('should load selected or default language', async () => {
       const loadSelectedOrDefaultLanguageSpy = spyOn(
         service,
